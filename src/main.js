@@ -70,7 +70,7 @@ function strands() {
 const pick = (n) => credentials.find((c) => c.name.startsWith(n));
 [['The job', '#d2461f', ['Professional Scrum Product Owner', 'Professional Scrum Master']],
  ['The industry', '#d99a00', ['School of Mortgage Banking', 'Mortgage Banking Basics']],
- ['The technology', '#2f46c8', ['Azure AI', 'Meta Data']]].forEach(([title, c, names]) => {
+ ['The technology', '#2f46c8', ['SnowPro Core', 'Azure AI']]].forEach(([title, c, names]) => {
   const box = el('div', {}, el('h3', { textContent: title }), el('ul', {}, ...names.map(pick).map((x) => el('li', {}, el('b', { textContent: x.name }), el('span', { textContent: `${x.by}, ${x.when}` })))));
   box.style.setProperty('--c', c);
   $('trio').append(box);

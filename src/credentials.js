@@ -3,11 +3,12 @@
 export const areas = ['Product and agile', 'Mortgage and finance', 'Cloud and AI', 'Data and analytics'];
 
 export const credentials = [
+  { name: 'SnowPro Core Certification', by: 'Snowflake', when: '2026', area: 3, top: true, why: 'Proctored proof I know the data platform my products run on' },
   { name: 'Professional Scrum Product Owner I', by: 'Scrum.org', when: '2019', area: 0, top: true, why: 'Owning a backlog and the value it delivers' },
   { name: 'School of Mortgage Banking I and II', by: 'Mortgage Bankers Association', when: '2024, 2025', area: 1, top: true, count: 2, why: 'How the mortgage business works, end to end' },
   { name: 'Azure AI Fundamentals', by: 'Microsoft', when: '2024', area: 2, top: true, why: 'Where AI fits in a product, and where it does not' },
   { name: 'Professional Scrum Master I', by: 'Scrum.org', when: '2019', area: 0, top: true, why: 'Helping teams deliver' },
-  { name: 'Azure Fundamentals', by: 'Microsoft', when: '2023', area: 2, top: true, why: 'The platform much of my recent work runs on' },
+  { name: 'Azure Fundamentals', by: 'Microsoft', when: '2023', area: 2 },
   { name: 'Meta Data Analyst', by: 'Meta, on Coursera', when: '2024', area: 3, top: true, why: 'Analysis, from question to recommendation' },
 
   { name: 'Mortgage Banking Basics', by: 'Mortgage Bankers Association', when: '2023', area: 1 },
