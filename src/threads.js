@@ -2,13 +2,18 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, BufferGeometry, BufferAttribute, ShaderMaterial, GLSL3, DataTexture,
   FloatType, RGBAFormat, Mesh, Group, Color, Vector3, DoubleSide,
 } from 'three';
+import { tone } from './tone.js';
 
 /* 120 strands of yarn. Every shape is a table of points (strand × position), stored in a texture.
    The graphics chip blends from one table to the next, so a whole untangling costs almost nothing. */
 export const N = 120, P = 110;
 
-// yarn colours; the fourth value of every point picks one
-const YARN = ['#f9f3e6', '#ff7a59', '#f6c445', '#f4a6c6', '#86cdea', '#5f6fd0'];
+// yarn colours; the fourth value of every point picks one. Two sets, from the same four colours:
+// light yarn for dark grounds, dark yarn for light ones. 0 = ordinary, 1 = wrong, 2 = the result.
+const YARN = {
+  dark: ['#cbcbcb', '#8fa2b6', '#ffffe3', '#a3a3a3', '#b9c6d3', '#e6e6c8'],
+  light: ['#9a9a9a', '#6d8196', '#3a3a3a', '#b5b5b5', '#56677a', '#4a4a4a'],
+};
 const CREAM = 0, CORAL = 1, GOLD = 2;
 
 function rng(seed) {
@@ -180,7 +185,7 @@ export function createThreads(canvas, still) {
   const from = tex(shapes.tangle.data.slice()), to = tex(shapes.tangle.data.slice());
   const shared = {
     uFrom: { value: from }, uTo: { value: to }, uT: { value: 1 }, uTime: { value: 0 }, uWobble: { value: 0.07 }, uRadius: { value: 0.034 },
-    uYarn: { value: YARN.map(plain) }, uGround: { value: plain('#1d2a8c') },
+    uYarn: { value: YARN.dark.map(plain) }, uGround: { value: plain('#4a4a4a') },
   };
   const make = (shadow) => {
     const m = new Mesh(geo, new ShaderMaterial({ glslVersion: GLSL3, vertexShader: vert, fragmentShader: frag, side: DoubleSide, uniforms: { ...shared, uShadow: { value: shadow } } }));
@@ -190,7 +195,8 @@ export function createThreads(canvas, still) {
   make(1); make(0);
 
   let current = 'tangle', speed = 1, held = null, time = 0;
-  const groundTo = plain('#1d2a8c'), spin = { y: 0, x: 0, vy: 0 }, lean = { x: 0, y: 0 };
+  let yarnTo = YARN.dark.map(plain);
+  const groundTo = plain('#4a4a4a'), spin = { y: 0, x: 0, vy: 0 }, lean = { x: 0, y: 0 };
   let ratio = Math.min(devicePixelRatio || 1, 2);
   let W = 1, H = 1, area = { x: 0, y: 0, w: 1, h: 1 }, zoomed = 0;
 
@@ -219,7 +225,10 @@ export function createThreads(canvas, still) {
       shared.uT.value = still && !hold ? 1 : 0;
     },
     setProgress(v) { held = v; },
-    ground(hex, now) { groundTo.copy(plain(hex)); if (now || still) shared.uGround.value.copy(groundTo); },
+    ground(hex, now) {
+      groundTo.copy(plain(hex)); yarnTo = YARN[tone(hex) === 'dark' ? 'dark' : 'light'].map(plain);
+      if (now || still) { shared.uGround.value.copy(groundTo); shared.uYarn.value.forEach((c, i) => c.copy(yarnTo[i])); }
+    },
     /** The part of the canvas, in pixels, that the yarn should fill. */
     layout(w, h, free) {
       W = w; H = h; area = free;
@@ -245,6 +254,7 @@ export function createThreads(canvas, still) {
       const loose = current === 'tangle' || current === 'ball';
       u.uWobble.value += (shapes[current].wobble - u.uWobble.value) * Math.min(1, dt * 2);
       u.uGround.value.lerp(groundTo, Math.min(1, dt * 3));
+      u.uYarn.value.forEach((c, i) => c.lerp(yarnTo[i], Math.min(1, dt * 3)));
       // knots turn freely; charts face the reader
       spin.vy *= Math.exp(-dt * 2);
       if (loose && !still) spin.y += dt * (0.12 + spin.vy);
@@ -259,7 +269,7 @@ export function createThreads(canvas, still) {
       rig.updateMatrixWorld();
       gl.render(scene, camera);
     },
-    settle() { zoomed = 0; spin.y = current === 'tangle' || current === 'ball' ? spin.y : -0.16; spin.x = 0.06; if (held === null) shared.uT.value = 1; shared.uGround.value.copy(groundTo); },
+    settle() { zoomed = 0; spin.y = current === 'tangle' || current === 'ball' ? spin.y : -0.16; spin.x = 0.06; if (held === null) shared.uT.value = 1; shared.uGround.value.copy(groundTo); shared.uYarn.value.forEach((c, i) => c.copy(yarnTo[i])); },
   };
   return api;
 }

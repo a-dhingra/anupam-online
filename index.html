@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Anupam Dhingra | Product manager and business analyst</title>
   <meta name="description" content="What's tangled? Pick the problem that sounds like yours and see how Anupam Dhingra, a product manager with a business analyst's depth, has solved it in mortgage insurance and capital markets." />
-  <meta name="theme-color" content="#1d2a8c" />
+  <meta name="theme-color" content="#4a4a4a" />
   <link rel="canonical" href="https://anupam.org/" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <meta property="og:type" content="website" />
@@ -19,7 +19,7 @@
 <body>
   <a class="skip" href="#career">Skip to my career</a>
 
-  <section class="knot" id="top" aria-labelledby="ask-h">
+  <section class="knot tone-dark" id="top" aria-labelledby="ask-h">
     <canvas id="yarn" aria-hidden="true"></canvas>
     <div class="labels" id="labels" aria-hidden="true"></div>
 
@@ -33,16 +33,23 @@
     </header>
 
     <div class="say" id="ask">
+      <p class="hello"><img class="face" src="/img/anupam-face.webp" width="256" height="256" alt="Anupam Dhingra" fetchpriority="high" /><span><b>Hi, I'm Anupam Dhingra.</b><span>Product manager with a business analyst's depth</span></span></p>
       <h1 id="ask-h">What's tangled?</h1>
-      <p class="lead">I'm Anupam, a product manager with a business analyst's depth. Pick the one that sounds like yours and watch what I did about it.</p>
+      <p class="lead">Pick the problem that sounds like yours, and I'll walk you through how I untangled it.</p>
       <ul class="asks" id="asks"></ul>
     </div>
 
     <article class="say answer" id="answer" aria-live="polite" hidden>
       <h2 id="a-ask" tabindex="-1"></h2>
       <p class="figure"><strong id="a-figure"></strong> <span id="a-note"></span></p>
-      <p id="a-story"></p>
-      <p id="a-result" class="result"></p>
+      <div class="voice">
+        <img class="face" src="/img/anupam-face.webp" width="256" height="256" alt="" />
+        <div class="bubble">
+          <p class="who">Anupam: how I tackled it</p>
+          <p id="a-story"></p>
+          <p id="a-result" class="result"></p>
+        </div>
+      </div>
       <p class="role"><b id="a-role"></b><span id="a-where"></span></p>
       <p class="moves">
         <button class="btn" type="button" id="next">Next tangle</button>
@@ -54,7 +61,7 @@
   </section>
 
   <main>
-    <section class="both" id="both" aria-labelledby="both-h">
+    <section class="both tone-light" id="both" aria-labelledby="both-h">
       <div class="wrap">
         <h2 id="both-h">I ask like an analyst and decide like a product manager</h2>
         <p class="lead">Most tangles come from skipping one or the other: a product built on the wrong question, or a perfect analysis that nobody acted on.</p>
@@ -78,7 +85,7 @@
       </div>
     </section>
 
-    <section class="career" id="career" aria-labelledby="career-h">
+    <section class="career tone-light" id="career" aria-labelledby="career-h">
       <div class="wrap">
         <div class="career-head">
           <h2 id="career-h">One thread since 2009. A second since 2020.</h2>
@@ -123,7 +130,7 @@
       </div>
     </section>
 
-    <section class="proof" id="proof" aria-labelledby="proof-h">
+    <section class="proof tone-light" id="proof" aria-labelledby="proof-h">
       <div class="wrap">
         <h2 id="proof-h">Certified in the job, the industry and the technology</h2>
         <div class="trio" id="trio"></div>
@@ -131,7 +138,7 @@
       </div>
     </section>
 
-    <section class="after" aria-labelledby="after-h">
+    <section class="after tone-dark" aria-labelledby="after-h">
       <div class="wrap">
         <h2 id="after-h">I also build things nobody asked for</h2>
         <p class="lead">Six 3D apps made in my own time, with every model, track and sound generated in code. They open right here.</p>
@@ -140,7 +147,7 @@
       </div>
     </section>
 
-    <section class="contact" id="contact" aria-labelledby="contact-h">
+    <section class="contact tone-dark" id="contact" aria-labelledby="contact-h">
       <div class="slot" id="slot"></div>
       <div class="contact-in">
         <h2 id="contact-h">Now tell me yours</h2>
@@ -154,16 +161,16 @@
           </p>
           <p class="small">This opens your own email app with the message filled in. Or write to <a href="mailto:anupamdhingra@gmail.com">anupamdhingra@gmail.com</a>.</p>
         </form>
-        <p class="me"><img src="/img/anupam.webp" width="72" height="83" alt="Anupam Dhingra" loading="lazy" /> <span>Raleigh, North Carolina. When nothing needs untangling, I'm with my family or on a tennis court, still working on my backhand.</span></p>
+        <p class="me"><img class="face" src="/img/anupam-face.webp" width="256" height="256" alt="Anupam Dhingra" loading="lazy" /> <span>Raleigh, North Carolina. When nothing needs untangling, I'm with my family or on a tennis court, still working on my backhand.</span></p>
       </div>
     </section>
   </main>
 
-  <dialog id="player" aria-labelledby="player-h">
+  <dialog class="tone-light" id="player" aria-labelledby="player-h">
     <div class="bar"><h2 id="player-h"></h2><a id="player-open" target="_blank" rel="noopener">Open in a new tab</a><button type="button" class="btn ink" data-close>Close</button></div>
     <div id="player-in"></div>
   </dialog>
-  <dialog id="certs" aria-labelledby="certs-h">
+  <dialog class="tone-light" id="certs" aria-labelledby="certs-h">
     <div class="bar"><h2 id="certs-h">Every certificate</h2><button type="button" class="btn ink" data-close>Close</button></div>
     <div id="certs-in"></div>
   </dialog>

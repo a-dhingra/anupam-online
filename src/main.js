@@ -3,10 +3,11 @@ import './styles.css';
 import { problems } from './problems.js';
 import { credentials, areas, total } from './credentials.js';
 import { apps } from './projects.js';
+import { tone } from './tone.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-const HOME = '#1d2a8c';
+const HOME = '#4a4a4a';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const knot = $('top'), canvas = $('yarn'), labels = $('labels'), slot = $('slot');
 let yarn = null, shapes = {}, paused = reduced.matches, at = -1, wake = () => {};
@@ -15,7 +16,9 @@ let yarn = null, shapes = {}, paused = reduced.matches, at = -1, wake = () => {}
 problems.forEach((p, i) => $('asks').append(el('li', {}, el('button', { type: 'button', textContent: p.ask, onclick: () => open(i) }))));
 
 function paint(hex) {
-  knot.style.setProperty('--ground', hex);
+  knot.style.setProperty('--bg', hex);
+  const t = tone(hex);
+  for (const k of ['dark', 'light', 'silver']) knot.classList.toggle(`tone-${k}`, t === k);
   document.querySelector('meta[name="theme-color"]').content = hex;
   yarn?.ground(hex);
 }
@@ -63,14 +66,14 @@ function strands() {
     return d;
   };
   const line = (d, c) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('stroke', c); return p; };
-  svg.replaceChildren(line(path(1, h - 10), '#d2461f'), line(path(-1, join), '#2f46c8'));
+  svg.replaceChildren(line(path(1, h - 10), '#56677a'), line(path(-1, join), '#3a3a3a'));
 }
 
 /* ── certificates: three reasons, two each; the rest in a dialog grouped by area ── */
 const pick = (n) => credentials.find((c) => c.name.startsWith(n));
-[['The job', '#d2461f', ['Professional Scrum Product Owner', 'Professional Scrum Master']],
- ['The industry', '#d99a00', ['School of Mortgage Banking', 'Mortgage Banking Basics']],
- ['The technology', '#2f46c8', ['SnowPro Core', 'Azure AI']]].forEach(([title, c, names]) => {
+[['The job', '#4a4a4a', ['Professional Scrum Product Owner', 'Professional Scrum Master']],
+ ['The industry', '#cbcbcb', ['School of Mortgage Banking', 'Mortgage Banking Basics']],
+ ['The technology', '#6d8196', ['SnowPro Core', 'Azure AI']]].forEach(([title, c, names]) => {
   const box = el('div', {}, el('h3', { textContent: title }), el('ul', {}, ...names.map(pick).map((x) => el('li', {}, el('b', { textContent: x.name }), el('span', { textContent: `${x.by}, ${x.when}` })))));
   box.style.setProperty('--c', c);
   $('trio').append(box);
