@@ -3,309 +3,169 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Anupam Dhingra | Product manager and business analyst, data products</title>
-  <meta name="description" content="Anupam Dhingra turns ambiguous business problems into shipped data products: a product manager with a business analyst's depth, in mortgage insurance and capital markets." />
-  <meta name="theme-color" content="#e3e9e6" />
+  <title>Anupam Dhingra | Product manager and business analyst</title>
+  <meta name="description" content="What's tangled? Pick the problem that sounds like yours and see how Anupam Dhingra, a product manager with a business analyst's depth, has solved it in mortgage insurance and capital markets." />
+  <meta name="theme-color" content="#1d2a8c" />
   <link rel="canonical" href="https://anupam.org/" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://anupam.org/" />
-  <meta property="og:title" content="Anupam Dhingra | Product manager, business analyst" />
-  <meta property="og:description" content="Walk through a working 3D data pipeline. Try to break it." />
+  <meta property="og:title" content="What's tangled? | Anupam Dhingra" />
+  <meta property="og:description" content="A product manager with a business analyst's depth. Pick the problem that sounds like yours." />
   <meta property="og:image" content="https://anupam.org/img/og.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <script type="module" src="/src/main.js"></script>
 </head>
 <body>
-  <a class="skip" href="#experience">Skip to experience</a>
+  <a class="skip" href="#career">Skip to my career</a>
 
-  <header class="top">
-    <a class="name" href="#top">Anupam Dhingra</a>
-    <nav aria-label="Main">
-      <a href="#sources">Pipeline</a>
-      <a href="#workshop">Workshop</a>
-      <a href="#experience">Experience</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </header>
+  <section class="knot" id="top" aria-labelledby="ask-h">
+    <canvas id="yarn" aria-hidden="true"></canvas>
+    <div class="labels" id="labels" aria-hidden="true"></div>
 
-  <canvas id="stage" aria-hidden="true"></canvas>
-  <div class="fade" aria-hidden="true"></div>
-  <button id="motion" class="motion" type="button" hidden>Pause motion</button>
+    <header class="top">
+      <a class="name" href="#top" id="home">Anupam Dhingra</a>
+      <nav aria-label="Main">
+        <a href="#both">How I work</a>
+        <a href="#career">Career</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <div class="say" id="ask">
+      <h1 id="ask-h">What's tangled?</h1>
+      <p class="lead">I'm Anupam, a product manager with a business analyst's depth. Pick the one that sounds like yours and watch what I did about it.</p>
+      <ul class="asks" id="asks"></ul>
+    </div>
+
+    <article class="say answer" id="answer" aria-live="polite" hidden>
+      <h2 id="a-ask" tabindex="-1"></h2>
+      <p class="figure"><strong id="a-figure"></strong> <span id="a-note"></span></p>
+      <p id="a-story"></p>
+      <p id="a-result" class="result"></p>
+      <p class="role"><b id="a-role"></b><span id="a-where"></span></p>
+      <p class="moves">
+        <button class="btn" type="button" id="next">Next tangle</button>
+        <button class="btn line" type="button" id="back">Tangle it up again</button>
+      </p>
+    </article>
+
+    <button class="motion" id="motion" type="button">Pause motion</button>
+  </section>
 
   <main>
-    <!-- ───────── The pipeline: each section is one camera stop ───────── -->
-    <section class="stop hero" id="top" data-stop="hero">
-      <div class="panel">
-        <h1>I turn ambiguous business problems into shipped data products.</h1>
-        <p class="lead">I'm Anupam, a product manager with a business analyst's depth. I work in mortgage insurance and capital markets, and this page is a working model of what I do. Scroll to follow the data.</p>
-        <p class="actions">
-          <a class="btn" href="#sources">Follow the data</a>
-          <a class="btn quiet" href="#experience">Go straight to my experience</a>
-        </p>
+    <section class="both" id="both" aria-labelledby="both-h">
+      <div class="wrap">
+        <h2 id="both-h">I ask like an analyst and decide like a product manager</h2>
+        <p class="lead">Most tangles come from skipping one or the other: a product built on the wrong question, or a perfect analysis that nobody acted on.</p>
+        <table class="sides">
+          <thead><tr><td></td><th scope="col" class="ba">The analyst asks</th><th scope="col" class="pm">The product manager decides</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Buying loans</th>
+              <td data-who="The analyst asks">Which records are wrong, and who says so?</td>
+              <td data-who="The product manager decides">Stop them at the door. <b>$1M in bad purchases never happened.</b></td></tr>
+            <tr><th scope="row">Reporting</th>
+              <td data-who="The analyst asks">Which of these 300 reports broke, and why?</td>
+              <td data-who="The product manager decides">Modernize it as one funded roadmap. <b>$1.5M+ secured over 15 months.</b></td></tr>
+            <tr><th scope="row">Regulation</th>
+              <td data-who="The analyst asks">What exactly does each rule need us to prove?</td>
+              <td data-who="The product manager decides">Build the controls in deadline order. <b>55 became 85, with zero audit findings.</b></td></tr>
+            <tr><th scope="row">Trading</th>
+              <td data-who="The analyst asks">How do 120 applications describe the same trade?</td>
+              <td data-who="The product manager decides">Give everyone one picture of it. <b>100K+ daily transactions, no training.</b></td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <section class="stop" id="sources" data-stop="sources">
-      <div class="panel">
-        <h2>Five sources, and none of them agree</h2>
-        <p>It usually starts like this: five external feeds, each with its own formats, gaps and mistakes. About one record in seven here is wrong. Those are the red ones.</p>
-        <p>This is where the analyst in me is happiest. I sit with the people who use the data, from front office traders to middle office managers, and work out what “right” means to them.</p>
-        <p class="hat"><b>Business analysis</b> Wells Fargo: traders' feedback turned into user stories, and two years with 0% defect leakage</p>
-      </div>
-    </section>
-
-    <section class="stop" id="normalize" data-stop="normalize">
-      <div class="panel">
-        <h2>120 systems learn one language</h2>
-        <p>Every shape goes in and one shape comes out. At Deutsche Bank I led data normalization across <strong>120 global equity trading applications</strong>, mapping every trade flow and event to one shared protocol.</p>
-        <p>Then I designed a tool that let anyone see those flows: <strong>100K+ transactions a day</strong>, with no training needed.</p>
-        <p class="hat"><b>Business analysis</b> Deutsche Bank, 2015 to 2020</p>
-      </div>
-    </section>
-
-    <section class="stop" id="gate" data-stop="gate">
-      <div class="panel">
-        <h2>A gate that catches the bad ones</h2>
-        <p>At Arch I engineered automated validation rules across five market data sources. They prevented <strong>$1M in erroneous loan purchases</strong> and took accuracy from <strong>85% to 99%</strong>.</p>
-        <p class="hat"><b>Business analysis</b> Arch Capital Group, 2022 to 2024</p>
-        <div class="console">
-          <p class="console-title">Try to break it</p>
-          <div class="console-row">
-            <button class="btn bad" type="button" id="inject">Inject bad data</button>
-            <button class="switch" type="button" id="gate-toggle" role="switch" aria-checked="true"><span class="knob" aria-hidden="true"></span><span>Validation gate</span></button>
-          </div>
-          <dl class="readout">
-            <div><dt>Bad records caught</dt><dd id="r-caught">0</dd></div>
-            <div><dt>Accuracy before the gate</dt><dd id="r-before">85%</dd></div>
-            <div><dt>Accuracy after the gate</dt><dd id="r-after">99%</dd></div>
-          </dl>
-          <p class="console-note" id="gate-msg" role="status">Switch the gate off and watch what reaches the other end.</p>
+    <section class="career" id="career" aria-labelledby="career-h">
+      <div class="wrap">
+        <div class="career-head">
+          <h2 id="career-h">One thread since 2009. A second since 2020.</h2>
+          <p class="key"><span class="ba">Business analysis</span> <span class="pm">Product</span></p>
         </div>
-      </div>
-    </section>
-
-    <section class="stop" id="golden" data-stop="golden">
-      <div class="panel">
-        <h2>Five feeds become one golden source</h2>
-        <p>I architected a pipeline that consolidates five external systems into a single master repository. It removed manual reconciliation and let the business make purchase decisions in real time.</p>
-        <p>I also redesigned the screens people use to load and study those loans, and A/B tested them with the people doing the work.</p>
-        <p class="hat"><b>Analysis and product design</b> Arch Capital Group, 2022 to 2024</p>
-      </div>
-    </section>
-
-    <section class="stop" id="reconcile" data-stop="reconcile">
-      <div class="panel">
-        <h2>Then prove it to the regulator</h2>
-        <p>Gold is our record. White is everyone else's. They have to match, and anything that doesn't is a “break”.</p>
-        <p>As Product Owner at Credit Suisse I grew the reconciliation platform from <strong>55 controls to 85</strong> across US, EU and UK rules, planned 15+ regulatory initiatives and finished with <strong>zero audit findings</strong>.</p>
-        <p class="hat"><b>Product ownership</b> Credit Suisse, 2020 to 2022, three business excellence awards</p>
-      </div>
-    </section>
-
-    <section class="stop" id="control" data-stop="control">
-      <div class="panel">
-        <h2>300 reports, and I know when one breaks</h2>
-        <p>Each tile stands for a report. I engineered a Python observability system that tracks 300+ of them across five data sources.</p>
-        <ul class="results">
-          <li><strong>60%</strong> less time to resolve an incident</li>
-          <li><strong>6 hours to 90 minutes</strong> for a release</li>
-        </ul>
-        <div class="console">
-          <div class="console-row">
-            <button class="btn bad" type="button" id="break">Break some reports</button>
-          </div>
-          <p class="console-note" id="wall-msg" role="status">All 300 reports healthy.</p>
-        </div>
-        <p class="hat"><b>Product management</b> Arch Capital Group, 2024 to now</p>
-      </div>
-    </section>
-
-    <section class="stop" id="ship" data-stop="ship">
-      <div class="panel">
-        <h2>None of it counts until it ships</h2>
-        <p>Now I own the whole line. I defined a 15-month BI roadmap, lined up several business units behind it and secured <strong>$1.5M+</strong> in executive investment.</p>
-        <p>Then the crates started leaving: a 2nd lien flow that added <strong>$500K+</strong> insurance-in-force in six months, and AI-enabled Power BI dashboards in place of legacy Cognos reports.</p>
-        <p class="hat"><b>Product management</b> Arch Capital Group, 2024 to now</p>
-        <p class="fine">The model runs on made-up data. The results are from my work.</p>
-      </div>
-    </section>
-
-    <section class="stop bench" id="workshop" data-stop="workshop">
-      <div class="panel wide">
-        <h2>The workshop</h2>
-        <p>What I make on my own time. Pick something up and it comes apart.</p>
-        <div class="picks" id="picks" role="group" aria-label="Projects on the bench"></div>
-        <div class="detail" id="detail" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <!-- ───────── Everything below is ordinary page ───────── -->
-    <div class="solid">
-      <section class="arcade" id="arcade" aria-labelledby="arcade-h">
-        <div class="wrap">
-          <div class="arcade-head">
-            <h2 id="arcade-h">Play them here</h2>
-            <p>This is AI-3.js, running live from GitHub Pages. Every model, track, island and sound in these six apps is generated in code.</p>
-          </div>
-          <div class="tabs" id="tabs" role="group" aria-label="Choose an app"></div>
-          <div class="screen" id="screen"></div>
-          <div class="screen-foot">
-            <p id="screen-note"></p>
-            <p class="screen-links">
-              <button class="link" type="button" id="full">Full screen</button>
-              <a id="open" href="https://a-dhingra.github.io/AI-3.js/" target="_blank" rel="noopener">Open in a new tab</a>
-              <a href="https://github.com/a-dhingra/AI-3.js" target="_blank" rel="noopener">Read the code</a>
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section class="both" aria-labelledby="both-h">
-        <div class="wrap">
-          <h2 id="both-h">A product manager who does the analysis</h2>
-          <p class="lead">Most teams split these jobs between two people, and things get lost in the handover. I've done both for long enough that there isn't one.</p>
-          <div class="pair">
-            <div>
-              <h3>As a product manager</h3>
-              <ul>
-                <li><strong>Set direction.</strong> A 15-month BI roadmap, funded at $1.5M+.</li>
-                <li><strong>Own the outcome.</strong> A new 2nd lien flow: $500K+ insurance-in-force in six months.</li>
-                <li><strong>Lead without a handover.</strong> Two cross-functional teams of 12+ people, every mandated deadline met.</li>
-                <li><strong>Retire what's old.</strong> Legacy Cognos reports replaced by AI-enabled dashboards.</li>
-              </ul>
-            </div>
-            <div>
-              <h3>As a business analyst</h3>
-              <ul>
-                <li><strong>Find the real requirement.</strong> Structured discovery with traders, middle office and lending teams.</li>
-                <li><strong>Map how it works.</strong> 120 trading applications, every flow and event.</li>
-                <li><strong>Write rules that hold.</strong> Validation that stopped $1M in erroneous purchases.</li>
-                <li><strong>Answer for the detail.</strong> 100+ data queries a month at 99% SLA compliance.</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="work" id="experience" aria-labelledby="work-h">
-        <div class="wrap">
-          <h2 id="work-h">Experience</h2>
-          <ol class="roles">
-            <li>
-              <div class="when">Feb 2024 to now<span>Raleigh, NC</span></div>
-              <div class="what">
-                <h3>Arch Capital Group</h3>
-                <p class="title">Business Systems Analyst III, Product Manager, Business Intelligence</p>
-                <ul>
-                  <li>Defined a 15-month BI modernization roadmap that secured <strong>$1.5M+</strong> in executive investment.</li>
-                  <li>Launched a 2nd lien transaction flow that added <strong>$500K+</strong> insurance-in-force within six months.</li>
-                  <li>Built the Python observability system from the model: incident resolution time down <strong>60%</strong>, releases from 6 hours to <strong>90 minutes</strong>.</li>
-                </ul>
-                <p class="tools">Snowflake, Power BI, Python, IBM Cognos, Data Vault, SQL, Azure</p>
-              </div>
+        <div class="thread">
+          <svg id="strands" aria-hidden="true"></svg>
+          <ol id="roles">
+            <li data-pm="1">
+              <p class="when">2024 to now</p>
+              <div><h3>Product Manager, Business Intelligence</h3><p class="org">Business Systems Analyst III, Arch Capital Group, Raleigh</p>
+                <p>Own BI modernization from executive roadmap to delivery. Secured $1.5M+, launched a 2nd lien flow worth $500K+ insurance-in-force in six months, and cut releases from 6 hours to 90 minutes.</p></div>
+            </li>
+            <li data-pm="1">
+              <p class="when">2022 to 2024</p>
+              <div><h3>Business Systems Analyst III, Alternative Markets</h3><p class="org">Arch Capital Group, Raleigh</p>
+                <p>Built the validation rules and golden source behind loan purchases. Redesigned the loan screens in Figma, A/B tested them with users, and developed a proof-of-concept ML model to spot loans worth buying.</p></div>
+            </li>
+            <li data-pm="1">
+              <p class="when">2020 to 2022</p>
+              <div><h3>Product Owner, Business Analyst</h3><p class="org">Credit Suisse (UBS), Raleigh</p>
+                <p>Owned regulatory reconciliation across the US, EU and UK. Planned 15+ initiatives, directed two teams of 12+ people, and resolved 100+ data queries a month at 99% SLA compliance.</p></div>
             </li>
             <li>
-              <div class="when">Nov 2022 to Feb 2024<span>Raleigh, NC</span></div>
-              <div class="what">
-                <h3>Arch Capital Group</h3>
-                <p class="title">Business Systems Analyst III, Alternative Markets</p>
-                <ul>
-                  <li>Built the validation rules and golden source pipeline from the model above: <strong>$1M</strong> in erroneous purchases prevented.</li>
-                  <li>Redesigned the loan ingestion and analysis interface in Figma, and A/B tested it with end users.</li>
-                  <li>Developed a proof-of-concept ML model to identify loans worth buying.</li>
-                </ul>
-                <p class="tools">Azure, Databricks, Python, SQL, Figma, Balsamiq</p>
-              </div>
+              <p class="when">2015 to 2020</p>
+              <div><h3>Business Systems Analyst</h3><p class="org">Deutsche Bank, Cary</p>
+                <p>Led global equity regulatory reporting and the normalization of 120 applications. Helped the bank rank in FINRA's top three for six months running.</p></div>
             </li>
             <li>
-              <div class="when">Feb 2020 to Nov 2022<span>Raleigh, NC</span></div>
-              <div class="what">
-                <h3>Credit Suisse (UBS)</h3>
-                <p class="title">Business Analyst, Product Owner</p>
-                <ul>
-                  <li>Expanded regulatory reconciliation controls from <strong>55 to 85</strong> across US, EU and UK rules, earning three business excellence awards.</li>
-                  <li>Led planning for 15+ regulatory initiatives with <strong>zero audit findings</strong>.</li>
-                  <li>Directed two cross-functional teams of 12+ people.</li>
-                </ul>
-                <p class="tools">Gresham, Python, SQL, Unix, Jira, Confluence</p>
-              </div>
+              <p class="when">2013 to 2015</p>
+              <div><h3>Senior Systems Analyst</h3><p class="org">Wells Fargo, Charlotte</p>
+                <p>Turned feedback from commodities traders into user stories, guided the modernization of their platform, and let no defects reach production in two years.</p></div>
             </li>
             <li>
-              <div class="when">Oct 2015 to Feb 2020<span>Cary, NC</span></div>
-              <div class="what">
-                <h3>Deutsche Bank</h3>
-                <p class="title">Business Systems Analyst, Quality Assurance</p>
-                <ul>
-                  <li>Led data normalization across <strong>120</strong> global equity trading applications.</li>
-                  <li>Designed a trade flow visualization tool for <strong>100K+</strong> daily transactions that needed no training to use.</li>
-                  <li>Delivered regulatory reports that helped the bank rank in FINRA's top three for six months running.</li>
-                </ul>
-                <p class="tools">SQL, Python, Cucumber, Unix, Git, Jenkins, TeamCity</p>
-              </div>
-            </li>
-            <li>
-              <div class="when">Aug 2013 to Oct 2015<span>Charlotte, NC</span></div>
-              <div class="what">
-                <h3>Wells Fargo</h3>
-                <p class="title">Senior Systems Analyst</p>
-                <ul>
-                  <li><strong>0%</strong> defect leakage to production over two years on commodities trading platforms.</li>
-                  <li>Guided the UI modernization of a legacy Openlink Endur platform.</li>
-                </ul>
-                <p class="tools">Openlink Endur, SQL, Unix, ICE</p>
-              </div>
-            </li>
-            <li>
-              <div class="when">Oct 2009 to Jul 2013<span>Los Angeles, CA</span></div>
-              <div class="what">
-                <h3>Capital Group Companies</h3>
-                <p class="title">Business Systems Analyst</p>
-                <ul>
-                  <li>Increased speed to market by <strong>50%</strong> for fixed income applications, and saved <strong>$150K+</strong> a year.</li>
-                </ul>
-                <p class="tools">SQL, HP Quality Center</p>
-              </div>
+              <p class="when">2009 to 2013</p>
+              <div><h3>Business Systems Analyst</h3><p class="org">Capital Group Companies, Los Angeles</p>
+                <p>Increased speed to market by 50% for fixed income applications and saved $150K+ a year.</p></div>
             </li>
           </ol>
-
-          <div class="creds">
-            <div class="creds-head">
-              <h3>Certifications that matter most here</h3>
-              <p id="creds-note"></p>
-            </div>
-            <ul class="top-creds" id="top-creds"></ul>
-            <details class="all-creds">
-              <summary id="all-label">See every certificate, by area</summary>
-              <div id="all-creds"></div>
-            </details>
-          </div>
-
-          <div class="edu">
-            <h3>Education</h3>
-            <ul>
-              <li><strong>MBA, Finance and Marketing</strong>Indian Institute of Technology (IIT) Roorkee, 2008</li>
-              <li><strong>B.E., Mechanical Engineering</strong>Manipal University, 2006</li>
-            </ul>
-          </div>
         </div>
-      </section>
+        <p class="school"><b>MBA, Finance and Marketing</b>, Indian Institute of Technology (IIT) Roorkee. <b>B.E., Mechanical Engineering</b>, Manipal University.</p>
+      </div>
+    </section>
 
-      <section class="contact" id="contact" aria-labelledby="contact-h">
-        <div class="wrap">
-          <img src="/img/anupam.webp" width="688" height="791" alt="Anupam Dhingra, smiling, in a leather jacket against a stone wall" loading="lazy" />
-          <div>
-            <h2 id="contact-h">Got something messy? Let's build the fix.</h2>
-            <p>I like the untangling part: finding what others missed, and turning “this is confusing” into “oh, that's simple”. Away from the desk I'm with my family, or on a tennis court still working on my backhand.</p>
-            <p class="actions">
-              <a class="btn" href="mailto:anupamdhingra@gmail.com">Email me</a>
-              <a class="btn quiet" href="https://linkedin.com/in/anupamdhingra" target="_blank" rel="noopener">LinkedIn</a>
-              <a class="btn quiet" href="https://github.com/a-dhingra" target="_blank" rel="noopener">GitHub</a>
-            </p>
-          </div>
-        </div>
-      </section>
-    </div>
+    <section class="proof" id="proof" aria-labelledby="proof-h">
+      <div class="wrap">
+        <h2 id="proof-h">Certified in the job, the industry and the technology</h2>
+        <div class="trio" id="trio"></div>
+        <button class="btn ink" type="button" id="all-certs"></button>
+      </div>
+    </section>
+
+    <section class="after" aria-labelledby="after-h">
+      <div class="wrap">
+        <h2 id="after-h">I also build things nobody asked for</h2>
+        <p class="lead">Six 3D apps made in my own time, with every model, track and sound generated in code. They open right here.</p>
+        <ul class="toys" id="toys"></ul>
+        <p class="more">Also mine: <a href="https://green-sand-067e6130f.2.azurestaticapps.net/" target="_blank" rel="noopener">Code Art Studio</a>, <a href="https://lemon-wave-03d25f10f.2.azurestaticapps.net/" target="_blank" rel="noopener">a photography portfolio</a> and <a href="https://a-dhingra.github.io/AI-3.js/" target="_blank" rel="noopener">the full AI-3.js gallery on GitHub Pages</a>.</p>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-h">
+      <div class="slot" id="slot"></div>
+      <div class="contact-in">
+        <h2 id="contact-h">Now tell me yours</h2>
+        <form id="form">
+          <label for="mess">What's tangled where you are? Start typing and the knot winds up.</label>
+          <textarea id="mess" rows="4" maxlength="1500" placeholder="Our teams disagree about…"></textarea>
+          <p class="moves">
+            <button class="btn" type="submit">Email it to me</button>
+            <a class="btn line" href="https://linkedin.com/in/anupamdhingra" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="btn line" href="https://github.com/a-dhingra" target="_blank" rel="noopener">GitHub</a>
+          </p>
+          <p class="small">This opens your own email app with the message filled in. Or write to <a href="mailto:anupamdhingra@gmail.com">anupamdhingra@gmail.com</a>.</p>
+        </form>
+        <p class="me"><img src="/img/anupam.webp" width="72" height="83" alt="Anupam Dhingra" loading="lazy" /> <span>Raleigh, North Carolina. When nothing needs untangling, I'm with my family or on a tennis court, still working on my backhand.</span></p>
+      </div>
+    </section>
   </main>
+
+  <dialog id="player" aria-labelledby="player-h">
+    <div class="bar"><h2 id="player-h"></h2><a id="player-open" target="_blank" rel="noopener">Open in a new tab</a><button type="button" class="btn ink" data-close>Close</button></div>
+    <div id="player-in"></div>
+  </dialog>
+  <dialog id="certs" aria-labelledby="certs-h">
+    <div class="bar"><h2 id="certs-h">Every certificate</h2><button type="button" class="btn ink" data-close>Close</button></div>
+    <div id="certs-in"></div>
+  </dialog>
 </body>
 </html>

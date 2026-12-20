@@ -1,191 +1,187 @@
-import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/bricolage-grotesque';
 import './styles.css';
-import { projects, apps, gallery } from './projects.js';
+import { problems } from './problems.js';
 import { credentials, areas, total } from './credentials.js';
+import { apps } from './projects.js';
 
 const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const HOME = '#1d2a8c';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let stage = null, paused = reduced.matches;
+const knot = $('top'), canvas = $('yarn'), labels = $('labels'), slot = $('slot');
+let yarn = null, shapes = {}, paused = reduced.matches, at = -1, wake = () => {};
 
-/* ── arcade: the GitHub Pages site, live inside this one ── */
-const tabs = $('tabs'), screen = $('screen');
-let frame = null, current = null;
-function show(app) {
-  current = app;
-  [...tabs.children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === app.id));
-  frame?.remove(); // a fresh frame, so the last game stops completely
-  frame = Object.assign(document.createElement('iframe'), { src: app.url, title: `${app.name}, from AI-3.js on GitHub Pages` });
-  frame.allow = 'fullscreen; gamepad; autoplay';
-  screen.append(frame);
-  $('open').href = app.url;
-  $('screen-note').textContent = app.blurb ?? 'Choose an app above, or click one in the gallery.';
-}
-for (const app of [gallery, ...apps]) {
-  const b = Object.assign(document.createElement('button'), { type: 'button', textContent: app.name });
-  b.dataset.id = app.id;
-  b.setAttribute('aria-pressed', 'false');
-  b.onclick = () => { show(app); };
-  tabs.append(b);
-}
-$('full').onclick = () => { if (!current) show(gallery); (screen.requestFullscreen ?? screen.webkitRequestFullscreen)?.call(screen); };
-if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) $('full').hidden = true;
-const near = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { near.disconnect(); if (!current) show(gallery); } }, { rootMargin: '300px' });
-near.observe(screen);
+/* ── pick a problem ── */
+problems.forEach((p, i) => $('asks').append(el('li', {}, el('button', { type: 'button', textContent: p.ask, onclick: () => open(i) }))));
 
-/* ── workshop list and detail ── */
-const picks = $('picks'), detail = $('detail');
-function choose(id) {
-  const p = projects.find((x) => x.id === id);
-  [...picks.children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === id));
-  stage?.workshop.select(id);
-  const h = Object.assign(document.createElement('h3'), { textContent: p.name });
-  const t = Object.assign(document.createElement('p'), { textContent: p.blurb });
-  const m = Object.assign(document.createElement('p'), { textContent: `Made with ${p.made}`, className: 'made' });
-  const a = Object.assign(document.createElement('p'), { className: 'actions' });
-  if (p.url) {
-    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'btn', textContent: p.id === 'knot' ? 'Open it below' : 'Play it below' });
-    b.onclick = () => { show(p); $('arcade').scrollIntoView(); tabs.querySelector(`[data-id="${p.id}"]`).focus({ preventScroll: true }); };
-    a.append(b);
-  } else a.append(Object.assign(document.createElement('a'), { className: 'btn', href: p.link, target: '_blank', rel: 'noopener', textContent: 'Open the site' }));
-  detail.replaceChildren(h, t, m, a);
-  wake();
+function paint(hex) {
+  knot.style.setProperty('--ground', hex);
+  document.querySelector('meta[name="theme-color"]').content = hex;
+  yarn?.ground(hex);
 }
-for (const p of projects) {
-  const b = Object.assign(document.createElement('button'), { type: 'button', textContent: p.name });
-  b.dataset.id = p.id;
-  b.onclick = () => choose(p.id);
-  b.onpointerenter = () => stage?.workshop.hover(p.id);
-  b.onpointerleave = () => stage?.workshop.hover(null);
-  picks.append(b);
+function setLabels(name) {
+  labels.classList.remove('on');
+  labels.replaceChildren(...(shapes[name]?.labels ?? []).map(([t]) => el('span', { textContent: t })));
+}
+function open(i) {
+  at = i;
+  const p = problems[i];
+  $('a-ask').textContent = `“${p.ask}”`;
+  $('a-figure').textContent = p.figure; $('a-note').textContent = p.note;
+  $('a-story').textContent = p.story; $('a-result').textContent = p.result;
+  $('a-role').textContent = p.role; $('a-where').textContent = p.where;
+  $('ask').hidden = true; $('answer').hidden = false;
+  $('next').textContent = i === problems.length - 1 ? 'Tell me yours' : 'Next tangle';
+  paint(p.ground); setLabels(p.id);
+  yarn?.to(p.id);
+  scrollTo({ top: 0 });
+  $('a-ask').focus({ preventScroll: true });
+  place(); wake();
+}
+function tangle() {
+  const was = at; at = -1;
+  $('answer').hidden = true; $('ask').hidden = false;
+  paint(HOME); setLabels('tangle'); yarn?.to('tangle', { seconds: 1.8 });
+  place(); wake();
+  $('asks').children[Math.max(0, was)].firstChild.focus({ preventScroll: true });
+}
+$('back').onclick = tangle;
+$('next').onclick = () => { if (at < problems.length - 1) open(at + 1); else { $('contact').scrollIntoView(); $('mess').focus({ preventScroll: true }); } };
+$('home').onclick = () => { if (at >= 0) tangle(); };
+
+/* ── career: an analysis strand, joined by a product strand in 2020 ── */
+function strands() {
+  const svg = $('strands'), w = svg.clientWidth, h = svg.clientHeight, rows = [...$('roles').children];
+  const joinRow = rows.filter((r) => r.dataset.pm).at(-1), join = joinRow.offsetTop + joinRow.offsetHeight - 10;
+  const path = (sign, end) => {
+    let d = '';
+    for (let y = 8; y <= end; y += 6) {
+      const together = Math.min(1, Math.max(0, (join + 40 - y) / 130)); // how far the two are wound together here
+      const x = w / 2 + Math.sin(y * 0.034) * w * 0.3 * (sign > 0 ? 0.35 + 0.65 * together : -1) ;
+      d += `${d ? 'L' : 'M'}${x.toFixed(1)} ${y}`;
+    }
+    return d;
+  };
+  const line = (d, c) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('stroke', c); return p; };
+  svg.replaceChildren(line(path(1, h - 10), '#d2461f'), line(path(-1, join), '#2f46c8'));
 }
 
-/* ── credentials: a short list, with the rest one click away ── */
-const credItem = (c, why) => {
-  const li = document.createElement('li');
-  li.append(Object.assign(document.createElement(why ? 'strong' : 'div'), { textContent: c.name }), Object.assign(document.createElement('span'), { textContent: `${c.by}, ${c.when}` }));
-  if (why) li.append(Object.assign(document.createElement('em'), { textContent: c.why }));
-  return li;
+/* ── certificates: three reasons, two each; the rest in a dialog grouped by area ── */
+const pick = (n) => credentials.find((c) => c.name.startsWith(n));
+[['The job', '#d2461f', ['Professional Scrum Product Owner', 'Professional Scrum Master']],
+ ['The industry', '#d99a00', ['School of Mortgage Banking', 'Mortgage Banking Basics']],
+ ['The technology', '#2f46c8', ['Azure AI', 'Meta Data']]].forEach(([title, c, names]) => {
+  const box = el('div', {}, el('h3', { textContent: title }), el('ul', {}, ...names.map(pick).map((x) => el('li', {}, el('b', { textContent: x.name }), el('span', { textContent: `${x.by}, ${x.when}` })))));
+  box.style.setProperty('--c', c);
+  $('trio').append(box);
+});
+$('all-certs').textContent = `See all ${total} certificates`;
+$('certs-in').append(...areas.map((name, i) => el('section', {}, el('h3', { textContent: name }),
+  el('ul', {}, ...credentials.filter((c) => c.area === i).map((c) => el('li', { textContent: c.name }, el('span', { textContent: `${c.by}, ${c.when}` })))))));
+$('all-certs').onclick = () => $('certs').showModal();
+
+/* ── the 3D apps ── */
+const pics = { racer: 'racing', plane: 'plane', ant: 'sixlegs', alien: 'alien', can: 'farta', knot: 'odyssey' };
+for (const a of apps) {
+  $('toys').append(el('li', {}, el('button', { type: 'button', onclick: () => play(a) },
+    el('img', { src: `/img/${pics[a.id]}.webp`, width: 640, height: 400, alt: '', loading: 'lazy' }),
+    el('b', { textContent: a.name }), el('span', { textContent: a.blurb.split('. ')[0].replace(/\.$/, '') + '.' }))));
+}
+function play(a) {
+  $('player-h').textContent = a.name; $('player-open').href = a.url;
+  $('player-in').replaceChildren(el('iframe', { src: a.url, title: `${a.name}, running from GitHub Pages`, allow: 'fullscreen; gamepad; autoplay' }));
+  $('player').showModal();
+}
+$('player').addEventListener('close', () => { $('player-in').replaceChildren(); wake(); });
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+
+/* ── contact ── */
+const mess = $('mess');
+$('form').onsubmit = (e) => {
+  e.preventDefault();
+  location.href = `mailto:anupamdhingra@gmail.com?subject=${encodeURIComponent('Something tangled')}&body=${encodeURIComponent(mess.value.trim())}`;
 };
-$('top-creds').append(...credentials.filter((c) => c.top).map((c) => credItem(c, true)));
-$('creds-note').textContent = `Chosen from ${total}`;
-$('all-label').textContent = `See all ${total}, by area`;
-$('all-creds').append(...areas.map((name, i) => {
-  const s = document.createElement('section'), ul = document.createElement('ul');
-  ul.append(...credentials.filter((c) => c.area === i).map((c) => credItem(c)));
-  s.append(Object.assign(document.createElement('h4'), { textContent: name }), ul);
-  return s;
-}));
+const wound = () => Math.min(1, mess.value.trim().length / 90);
+mess.addEventListener('input', () => { if (where === 'contact') { yarn?.setProgress(wound()); wake(); } });
 
-/* ── nav highlight ── */
-const links = [...document.querySelectorAll('.top nav a')];
-function mark() {
-  let on = null;
-  for (const a of links) if (document.querySelector(a.hash).getBoundingClientRect().top <= innerHeight * 0.4) on = a;
-  links.forEach((a) => (a === on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+/* ── one canvas, shared by the opening and the contact section ── */
+let where = 'top';
+function place() {
+  if (!yarn) return;
+  const host = where === 'top' ? knot : $('contact'), w = host.clientWidth, h = host.clientHeight, narrow = innerWidth <= 860;
+  const text = host.querySelector(where === 'top' ? '.say:not([hidden])' : '.contact-in').getBoundingClientRect();
+  const left = text.right - host.getBoundingClientRect().left;
+  yarn.layout(w, h, narrow ? { x: 14, y: 58, w: w - 28, h: innerHeight * 0.46 - 70 } : { x: left + w * 0.035, y: 70, w: w - left - w * 0.075, h: Math.min(h, innerHeight) - 130 });
 }
-addEventListener('scroll', mark, { passive: true });
-mark();
-
-/* ── the 3D model, loaded after the words are on screen ── */
-let wake = () => {};
-choose(projects[0].id);
+function move(to) {
+  if (to === where || !yarn) return;
+  where = to;
+  if (to === 'contact') { slot.append(canvas); labels.classList.remove('on'); yarn.ground(HOME, true); yarn.to('ball', { hold: true, from: 'tangle' }); yarn.setProgress(wound()); }
+  else { knot.prepend(canvas); const p = problems[at]; yarn.ground(p?.ground ?? HOME, true); yarn.to(p?.id ?? 'tangle', { from: p?.id ?? 'tangle', seconds: 0.1 }); setLabels(p?.id ?? 'tangle'); }
+  place(); yarn.settle();
+}
 
 async function start() {
-  const canvas = $('stage');
   try {
-    const { createStage } = await import('./scene/stage.js');
-    await Promise.race([document.fonts.load('800 40px "Archivo Variable"'), new Promise((r) => setTimeout(r, 1500))]);
-    stage = createStage(canvas, projects.map((p) => p.id), reduced.matches);
+    const m = await import('./threads.js');
+    shapes = m.shapes;
+    yarn = m.createThreads(canvas, reduced.matches);
   } catch (err) {
-    console.warn('3D model unavailable, showing the plain page.', err);
+    console.warn('3D yarn unavailable, showing the plain page.', err);
     document.documentElement.classList.add('no-gl');
     return;
   }
-  const { pipeline, workshop } = stage;
-  workshop.select(picks.querySelector('[aria-pressed="true"]').dataset.id);
+  if (at >= 0) { yarn.ground(problems[at].ground); yarn.to(problems[at].id); setLabels(problems[at].id); }
+  place();
 
-  /* gate and wall controls */
-  const pct = (v) => `${Math.round(v * 100)}%`;
-  pipeline.listeners.stats = (s) => {
-    $('r-caught').textContent = s.caught.toLocaleString('en-US');
-    $('r-before').textContent = pct(s.before);
-    $('r-after').textContent = pct(s.after);
-    $('r-after').classList.toggle('low', s.after < 0.95);
-    $('r-before').classList.toggle('low', s.before < 0.7);
-  };
-  pipeline.listeners.wall = (t) => { $('wall-msg').textContent = t; };
-  pipeline.redraw();
-  const toggle = $('gate-toggle');
-  const gateOn = () => toggle.getAttribute('aria-checked') === 'true';
-  toggle.onclick = () => {
-    const on = !gateOn();
-    toggle.setAttribute('aria-checked', on);
-    pipeline.setGate(on);
-    $('gate-msg').textContent = on ? 'Gate on. Bad records go in the bin again.' : 'Gate off. Follow the red ones: they end up in the reports.';
-    resume();
-  };
-  $('inject').onclick = () => {
-    const n = pipeline.inject();
-    $('gate-msg').textContent = gateOn() ? `${n} more bad records on the way. Watch the gate.` : `${n} more bad records, and nothing to stop them.`;
-    resume();
-  };
-  $('break').onclick = () => { pipeline.breakSome(); resume(); };
-
-  /* pointer */
-  let down = null;
-  canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
-  canvas.addEventListener('pointerup', (e) => {
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) return;
-    const hit = stage.pick(e.clientX, e.clientY);
-    if (hit?.project) choose(hit.project);
-    if (hit && 'tile' in hit) { pipeline.breakTile(hit.tile); resume(); }
+  const seen = { top: true, contact: false };
+  const io = new IntersectionObserver((list) => {
+    for (const e of list) seen[e.target.id] = e.isIntersecting;
+    if (seen.contact && !seen.top) move('contact'); else if (seen.top && !seen.contact) move('top');
+    wake();
   });
-  addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    stage.lean((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
-    if (e.target !== canvas) { canvas.style.cursor = ''; return; }
-    const hit = stage.pick(e.clientX, e.clientY);
-    canvas.style.cursor = hit ? 'pointer' : '';
-    workshop.hover(hit?.project ?? null);
-  }, { passive: true });
+  io.observe(knot); io.observe($('contact'));
 
-  /* motion control */
   const motion = $('motion');
-  const label = () => { motion.textContent = paused ? 'Play motion' : 'Pause motion'; };
-  motion.onclick = () => { paused = !paused; label(); wake(); };
-  function resume() { if (paused) { paused = false; label(); } wake(); }
-  label();
+  const say = () => { motion.textContent = paused ? 'Play motion' : 'Pause motion'; };
+  motion.onclick = () => { paused = !paused; say(); wake(); };
+  say();
 
-  /* loop: stops when the model is off screen, the tab is hidden, or nothing moves */
-  const solid = document.querySelector('.solid');
-  const visible = () => !document.hidden && solid.getBoundingClientRect().top > 0;
-  let raf = 0, last = 0, slow = 0, count = 0;
+  let drag = null;
+  canvas.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => { if (drag) { yarn.turn(e.clientX - drag[0], e.clientY - drag[1]); drag = [e.clientX, e.clientY]; wake(); } });
+  for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, () => { drag = null; });
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') yarn.point((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); }, { passive: true });
+
+  function pin() {
+    const list = shapes[yarn.shape].labels, on = where === 'top' && list.length > 0 && yarn.settled;
+    labels.classList.toggle('on', on);
+    if (on) list.forEach(([, x, y, side], i) => {
+      const s = labels.children[i], [px, py] = yarn.project(x, y);
+      if (s) s.style.transform = `translate(${px}px, ${py}px) translate(${side === 'end' ? '-100%' : '0'}, -50%)`;
+    });
+  }
+  let raf = 0, last = 0, until = 0, frames = 0, lag = 0;
   function tick(now) {
     raf = 0;
-    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
-    if (!paused && ++count > 40) { // give weak graphics chips fewer pixels
-      slow = slow * 0.95 + (now - last) * 0.05;
-      if (slow > 30) { stage.lowerQuality(); slow = 0; count = 0; }
-    }
+    const gap = now - last, dt = Math.min(0.1, gap / 1000 || 0.016);
     last = now;
-    stage.frame(dt, paused);
-    if (visible() && !paused) raf = requestAnimationFrame(tick);
+    if (++frames > 30) { lag = lag * 0.94 + gap * 0.06; if (lag > 30) { yarn.lighter(); lag = 0; frames = 0; } }
+    yarn.frame(dt); pin();
+    // paused: finish the move in progress, then stop
+    if (showing() && (!paused || now < until)) raf = requestAnimationFrame(tick);
   }
-  wake = () => {
-    const v = visible();
-    motion.hidden = !v;
-    if (v && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
-  };
-  // While paused the camera still has to follow the scroll, so ease for a moment after each one
-  let settle = 0;
-  const follow = () => { wake(); if (paused) { clearInterval(settle); let n = 0; settle = setInterval(() => { wake(); if (++n > 60) clearInterval(settle); }, 16); } };
-  addEventListener('scroll', follow, { passive: true });
+  const showing = () => !document.hidden && !document.querySelector('dialog[open]') && (where === 'top' ? seen.top : seen.contact);
+  wake = () => { until = performance.now() + 3200; if (!raf && showing()) { last = performance.now(); raf = requestAnimationFrame(tick); } };
   document.addEventListener('visibilitychange', wake);
-  addEventListener('resize', () => { stage.resize(); wake(); });
+  document.fonts.ready.then(() => { place(); wake(); });
   canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
-  canvas.addEventListener('webglcontextrestored', () => wake());
+  canvas.addEventListener('webglcontextrestored', wake);
   wake();
   document.documentElement.classList.add('ready');
-  window.__site = stage; // a handle for the console and for tests
+  window.__yarn = yarn;
 }
+addEventListener('resize', () => { place(); strands(); wake(); });
+document.fonts.ready.then(strands);
+strands();
 start();
