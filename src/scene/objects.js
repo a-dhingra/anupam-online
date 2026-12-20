@@ -143,7 +143,7 @@ const builders = {
 };
 
 export function createWorkshop(scene, ids) {
-  const X = 100;
+  const X = 128;
   const bench = new THREE.Group();
   bench.position.x = X;
   scene.add(bench);

@@ -1,6 +1,7 @@
 import '@fontsource-variable/archivo/wdth.css';
 import './styles.css';
 import { projects, apps, gallery } from './projects.js';
+import { credentials, areas, total } from './credentials.js';
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -57,6 +58,23 @@ for (const p of projects) {
   b.onpointerleave = () => stage?.workshop.hover(null);
   picks.append(b);
 }
+
+/* ── credentials: a short list, with the rest one click away ── */
+const credItem = (c, why) => {
+  const li = document.createElement('li');
+  li.append(Object.assign(document.createElement(why ? 'strong' : 'div'), { textContent: c.name }), Object.assign(document.createElement('span'), { textContent: `${c.by}, ${c.when}` }));
+  if (why) li.append(Object.assign(document.createElement('em'), { textContent: c.why }));
+  return li;
+};
+$('top-creds').append(...credentials.filter((c) => c.top).map((c) => credItem(c, true)));
+$('creds-note').textContent = `Chosen from ${total}`;
+$('all-label').textContent = `See all ${total}, by area`;
+$('all-creds').append(...areas.map((name, i) => {
+  const s = document.createElement('section'), ul = document.createElement('ul');
+  ul.append(...credentials.filter((c) => c.area === i).map((c) => credItem(c)));
+  s.append(Object.assign(document.createElement('h4'), { textContent: name }), ul);
+  return s;
+}));
 
 /* ── nav highlight ── */
 const links = [...document.querySelectorAll('.top nav a')];

@@ -6,12 +6,15 @@ import { smooth, lerp } from './kit.js';
 
 // One camera position per section: where it looks, where it looks from.
 const STOPS = {
-  hero:     { at: [14, 2, 0],      from: [-9, 25, 46] },
-  sources:  { at: [5, 3.2, 0],     from: [15, 11.5, 32] },
-  gate:     { at: [22.6, 3.6, 2.5], from: [12, 14, 37] },
-  golden:   { at: [37.5, 1.2, 0],  from: [47, 15, 30] },
-  control:  { at: [66.6, 4.8, 0],  from: [63, 10, 41] },
-  workshop: { at: [100, 4.5, 0],   from: [99, 10, 38] },
+  hero:      { at: [14.5, 2, 0],    from: [-9, 25, 47] },
+  sources:   { at: [4.5, 3.2, 0],   from: [14, 11.5, 31] },
+  normalize: { at: [13.5, 3, 0],    from: [20, 13, 33] },
+  gate:      { at: [29.6, 3.6, 2.5], from: [19, 14, 37] },
+  golden:    { at: [44.5, 1.2, 0],  from: [53, 15, 30] },
+  reconcile: { at: [57.5, 3, -1.5], from: [67, 13, 29] },
+  control:   { at: [76.6, 4.8, 0],  from: [73, 10, 41] },
+  ship:      { at: [101.5, 3, 0],   from: [93, 12, 41] },
+  workshop:  { at: [128, 4.5, 0],   from: [127, 10, 38] },
 };
 
 export function createStage(canvas, projectIds, still) {
@@ -35,9 +38,9 @@ export function createStage(canvas, projectIds, still) {
   scene.add(sun, sun.target);
 
   // The floor is only shadow, so the page colour shows straight through
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(260, 120), new THREE.ShadowMaterial({ color: 0x12312a, opacity: 0.2 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(340, 120), new THREE.ShadowMaterial({ color: 0x12312a, opacity: 0.2 }));
   floor.rotation.x = -Math.PI / 2;
-  floor.position.x = 55;
+  floor.position.x = 70;
   floor.receiveShadow = true;
   scene.add(floor);
 
@@ -46,6 +49,8 @@ export function createStage(canvas, projectIds, still) {
   const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 260);
 
   const stops = [...document.querySelectorAll('[data-stop]')].map((el) => ({ el, ...STOPS[el.dataset.stop] }));
+  const index = (name) => stops.findIndex((s) => s.el.dataset.stop === name);
+  const BENCH = index('workshop') - 0.55, WALL = index('control');
   let W = 1, H = 1, narrow = false, ratio = Math.min(devicePixelRatio || 1, 1.75);
   function resize() {
     W = canvas.clientWidth; H = canvas.clientHeight;
@@ -97,7 +102,7 @@ export function createStage(canvas, projectIds, still) {
     sun.target.position.set(at.x, 0, at.z);
     sun.position.set(at.x - 13, 30, at.z + 17);
     if (!paused) pipeline.update(dt);
-    workshop.update(paused ? 0 : dt, f > 4.45, paused);
+    workshop.update(paused ? 0 : dt, f > BENCH, paused);
     renderer.render(scene, camera);
   }
 
@@ -106,13 +111,13 @@ export function createStage(canvas, projectIds, still) {
     const r = canvas.getBoundingClientRect();
     ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    if (f > 4.45) {
+    if (f > BENCH) {
       const hit = ray.intersectObjects(workshop.items.map((i) => i.holder), true)[0];
       if (!hit) return null;
       let o = hit.object; while (o && !o.userData.id) o = o.parent;
       return { project: o.userData.id };
     }
-    if (f > 3.5) {
+    if (Math.abs(f - WALL) < 0.6) {
       const hit = ray.intersectObject(pipeline.tiles)[0];
       if (hit) return { tile: hit.instanceId };
     }

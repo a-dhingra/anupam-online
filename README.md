@@ -18,6 +18,7 @@ npm run build    # writes ./build, which Azure Static Web Apps publishes
 | File | What it holds |
 |---|---|
 | `index.html` | All the words: pipeline copy, experience, contact |
+| `src/credentials.js` | Every certificate. `top: true` puts one in the short list; the rest are grouped by area |
 | `src/projects.js` | Workshop projects and the AI-3.js apps embedded from GitHub Pages |
 | `src/scene/pipeline.js` | The line, the records, the gate and the control room |
 | `src/scene/objects.js` | Workshop models, built from parts that fly apart |
