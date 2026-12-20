@@ -1,15 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Anupam Dhingra | I build systems that turn messy data into decisions</title>
+  <meta name="description" content="Anupam Dhingra is a product manager and systems analyst in Raleigh, NC who builds data pipelines, observability tools and 3D web apps. Walk through a working pipeline and play the apps." />
+  <meta name="theme-color" content="#e3e9e6" />
+  <link rel="canonical" href="https://anupam.org/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://anupam.org/" />
+  <meta property="og:title" content="Anupam Dhingra | Builder of data systems" />
+  <meta property="og:description" content="Walk through a working 3D data pipeline. Try to break it." />
+  <meta property="og:image" content="https://anupam.org/img/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#experience">Skip to experience</a>
 
-  <!DOCTYPE html>
-  <html lang="en">
-    <head>
-      <meta charset="UTF-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>Anupam Dhingra</title>
-    </head>
+  <header class="top">
+    <a class="name" href="#top">Anupam Dhingra</a>
+    <nav aria-label="Main">
+      <a href="#sources">Pipeline</a>
+      <a href="#workshop">Workshop</a>
+      <a href="#experience">Experience</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
 
-    <body>
-      <div id="root"></div>
-      <script type="module" src="/src/main.tsx"></script>
-    </body>
-  </html>
-  
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="fade" aria-hidden="true"></div>
+  <button id="motion" class="motion" type="button" hidden>Pause motion</button>
+
+  <main>
+    <!-- ───────── The pipeline: each section is one camera stop ───────── -->
+    <section class="stop hero" id="top" data-stop="hero">
+      <div class="panel">
+        <h1>I build systems that turn messy data into decisions.</h1>
+        <p class="lead">I'm Anupam, a product manager who builds, working in mortgage insurance and capital markets. This page is a working model of what I do. Scroll to follow the data.</p>
+        <p class="actions">
+          <a class="btn" href="#sources">Follow the data</a>
+          <a class="btn quiet" href="#experience">Go straight to my experience</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="stop" id="sources" data-stop="sources">
+      <div class="panel">
+        <h2>Five sources, and none of them agree</h2>
+        <p>It usually starts like this: five external feeds, each with its own formats, gaps and mistakes. About one record in seven here is wrong. Those are the red ones.</p>
+        <p>My first job is to sit with the people who use the data and work out what “right” means to them.</p>
+      </div>
+    </section>
+
+    <section class="stop" id="gate" data-stop="gate">
+      <div class="panel">
+        <h2>A gate that catches the bad ones</h2>
+        <p>At Arch I engineered automated validation rules across five market data sources. They prevented <strong>$1M in erroneous loan purchases</strong> and took accuracy from <strong>85% to 99%</strong>.</p>
+        <div class="console">
+          <p class="console-title">Try to break it</p>
+          <div class="console-row">
+            <button class="btn bad" type="button" id="inject">Inject bad data</button>
+            <button class="switch" type="button" id="gate-toggle" role="switch" aria-checked="true"><span class="knob" aria-hidden="true"></span><span>Validation gate</span></button>
+          </div>
+          <dl class="readout">
+            <div><dt>Bad records caught</dt><dd id="r-caught">0</dd></div>
+            <div><dt>Accuracy before the gate</dt><dd id="r-before">85%</dd></div>
+            <div><dt>Accuracy after the gate</dt><dd id="r-after">99%</dd></div>
+          </dl>
+          <p class="console-note" id="gate-msg" role="status">Switch the gate off and watch what reaches the other end.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="stop" id="golden" data-stop="golden">
+      <div class="panel">
+        <h2>Five feeds become one golden source</h2>
+        <p>I architected a pipeline that consolidates five external systems into a single master repository. It removed manual reconciliation and let the business make purchase decisions in real time.</p>
+        <p>Notice what changes: same records, now in order, in one shape and in one place.</p>
+      </div>
+    </section>
+
+    <section class="stop" id="control" data-stop="control">
+      <div class="panel">
+        <h2>300 reports, and I know when one breaks</h2>
+        <p>Each tile stands for a report. I engineered a Python observability system that tracks 300+ of them across five data sources.</p>
+        <ul class="results">
+          <li><strong>60%</strong> less time to resolve an incident</li>
+          <li><strong>6 hours to 90 minutes</strong> for a release</li>
+        </ul>
+        <div class="console">
+          <div class="console-row">
+            <button class="btn bad" type="button" id="break">Break some reports</button>
+          </div>
+          <p class="console-note" id="wall-msg" role="status">All 300 reports healthy.</p>
+        </div>
+        <p class="fine">The model runs on made-up data. The results are from my work.</p>
+      </div>
+    </section>
+
+    <section class="stop bench" id="workshop" data-stop="workshop">
+      <div class="panel wide">
+        <h2>The workshop</h2>
+        <p>What I make on my own time. Pick something up and it comes apart.</p>
+        <div class="picks" id="picks" role="group" aria-label="Projects on the bench"></div>
+        <div class="detail" id="detail" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ───────── Everything below is ordinary page ───────── -->
+    <div class="solid">
+      <section class="arcade" id="arcade" aria-labelledby="arcade-h">
+        <div class="wrap">
+          <div class="arcade-head">
+            <h2 id="arcade-h">Play them here</h2>
+            <p>This is AI-3.js, running live from GitHub Pages. Every model, track, island and sound in these six apps is generated in code.</p>
+          </div>
+          <div class="tabs" id="tabs" role="group" aria-label="Choose an app"></div>
+          <div class="screen" id="screen"></div>
+          <div class="screen-foot">
+            <p id="screen-note"></p>
+            <p class="screen-links">
+              <button class="link" type="button" id="full">Full screen</button>
+              <a id="open" href="https://a-dhingra.github.io/AI-3.js/" target="_blank" rel="noopener">Open in a new tab</a>
+              <a href="https://github.com/a-dhingra/AI-3.js" target="_blank" rel="noopener">Read the code</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="work" id="experience" aria-labelledby="work-h">
+        <div class="wrap">
+          <h2 id="work-h">Experience</h2>
+          <ol class="roles">
+            <li>
+              <div class="when">Feb 2024 to now<span>Raleigh, NC</span></div>
+              <div class="what">
+                <h3>Arch Capital Group</h3>
+                <p class="title">Business Systems Analyst III, Product Manager, Business Intelligence</p>
+                <ul>
+                  <li>Defined a 15-month BI modernization roadmap that secured <strong>$1.5M+</strong> in executive investment.</li>
+                  <li>Launched a 2nd lien transaction flow that added <strong>$500K+</strong> insurance-in-force within six months.</li>
+                  <li>Built the Python observability system above: incident resolution time down <strong>60%</strong>, releases from 6 hours to <strong>90 minutes</strong>.</li>
+                </ul>
+                <p class="tools">Snowflake, Power BI, Python, IBM Cognos, Data Vault, SQL, Azure</p>
+              </div>
+            </li>
+            <li>
+              <div class="when">Nov 2022 to Feb 2024<span>Raleigh, NC</span></div>
+              <div class="what">
+                <h3>Arch Capital Group</h3>
+                <p class="title">Business Systems Analyst III, Alternative Markets</p>
+                <ul>
+                  <li>Built the validation rules and golden source pipeline modelled above: <strong>$1M</strong> in erroneous purchases prevented.</li>
+                  <li>Redesigned the loan ingestion and analysis interface in Figma, and A/B tested it with end users.</li>
+                  <li>Developed a proof-of-concept ML model to identify loans worth buying.</li>
+                </ul>
+                <p class="tools">Azure, Databricks, Python, SQL, Figma, Balsamiq</p>
+              </div>
+            </li>
+            <li>
+              <div class="when">Feb 2020 to Nov 2022<span>Raleigh, NC</span></div>
+              <div class="what">
+                <h3>Credit Suisse (UBS)</h3>
+                <p class="title">Business Analyst, Product Owner</p>
+                <ul>
+                  <li>Expanded regulatory reconciliation controls from <strong>55 to 85</strong> across US, EU and UK rules, earning three business excellence awards.</li>
+                  <li>Led planning for 15+ regulatory initiatives with <strong>zero audit findings</strong>.</li>
+                  <li>Directed two cross-functional teams of 12+ people.</li>
+                </ul>
+                <p class="tools">Gresham, Python, SQL, Unix, Jira, Confluence</p>
+              </div>
+            </li>
+            <li>
+              <div class="when">Oct 2015 to Feb 2020<span>Cary, NC</span></div>
+              <div class="what">
+                <h3>Deutsche Bank</h3>
+                <p class="title">Business Systems Analyst, Quality Assurance</p>
+                <ul>
+                  <li>Led data normalization across <strong>120</strong> global equity trading applications.</li>
+                  <li>Designed a trade flow visualization tool for <strong>100K+</strong> daily transactions that needed no training to use.</li>
+                  <li>Delivered regulatory reports that helped the bank rank in FINRA's top three for six months running.</li>
+                </ul>
+                <p class="tools">SQL, Python, Cucumber, Unix, Git, Jenkins, TeamCity</p>
+              </div>
+            </li>
+            <li>
+              <div class="when">Aug 2013 to Oct 2015<span>Charlotte, NC</span></div>
+              <div class="what">
+                <h3>Wells Fargo</h3>
+                <p class="title">Senior Systems Analyst</p>
+                <ul>
+                  <li><strong>0%</strong> defect leakage to production over two years on commodities trading platforms.</li>
+                  <li>Guided the UI modernization of a legacy Openlink Endur platform.</li>
+                </ul>
+                <p class="tools">Openlink Endur, SQL, Unix, ICE</p>
+              </div>
+            </li>
+            <li>
+              <div class="when">Oct 2009 to Jul 2013<span>Los Angeles, CA</span></div>
+              <div class="what">
+                <h3>Capital Group Companies</h3>
+                <p class="title">Business Systems Analyst</p>
+                <ul>
+                  <li>Increased speed to market by <strong>50%</strong> for fixed income applications, and saved <strong>$150K+</strong> a year.</li>
+                </ul>
+                <p class="tools">SQL, HP Quality Center</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="ground">
+            <div>
+              <h3>Education</h3>
+              <ul>
+                <li><strong>MBA, Finance and Marketing</strong>Indian Institute of Technology (IIT) Roorkee, 2008</li>
+                <li><strong>B.E., Mechanical Engineering</strong>Manipal University, 2006</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Certifications</h3>
+              <ul>
+                <li><strong>Microsoft</strong>Azure Fundamentals, Azure AI Fundamentals</li>
+                <li><strong>Scrum.org</strong>Professional Scrum Master I, Product Owner I</li>
+                <li><strong>Mortgage Bankers Association</strong>School of Mortgage Banking I and II</li>
+                <li><strong>Coursera</strong>Meta Data Analyst, Google Cloud data engineering, Stanford Machine Learning</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-h">
+        <div class="wrap">
+          <img src="/img/anupam.webp" width="688" height="791" alt="Anupam Dhingra, smiling, in a leather jacket against a stone wall" loading="lazy" />
+          <div>
+            <h2 id="contact-h">Got something messy? Let's build the fix.</h2>
+            <p>I like the untangling part: finding what others missed, and turning “this is confusing” into “oh, that's simple”. Away from the desk I'm with my family, or on a tennis court still working on my backhand.</p>
+            <p class="actions">
+              <a class="btn" href="mailto:anupamdhingra@gmail.com">Email me</a>
+              <a class="btn quiet" href="https://linkedin.com/in/anupamdhingra" target="_blank" rel="noopener">LinkedIn</a>
+              <a class="btn quiet" href="https://github.com/a-dhingra" target="_blank" rel="noopener">GitHub</a>
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
