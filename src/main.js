@@ -72,9 +72,9 @@ function strands() {
 /* ── certificates: three reasons, two each; the rest in a dialog grouped by area ── */
 const pick = (n) => credentials.find((c) => c.name.startsWith(n));
 [['The job', '#1b2b36', ['Professional Scrum Product Owner', 'Professional Scrum Master', 'Meta Data Analyst']],
- ['The industry', '#517891', ['Accredited Mortgage Professional', 'School of Mortgage Banking', 'Mortgage Banking Basics']],
+ ['The industry', '#517891', ['Accredited Mortgage Professional', 'Mortgage Banking Basics', 'Loan Production Basics']],
  ['The technology', '#57b9ff', ['SnowPro Core', 'Azure AI', 'Azure Fundamentals']]].forEach(([title, c, names]) => {
-  const box = el('div', {}, el('h3', { textContent: title }), el('ul', {}, ...names.map(pick).map((x) => el('li', {}, el('b', { textContent: x.name }), el('span', { textContent: `${x.by}, ${x.when}` })))));
+  const box = el('div', {}, el('h3', { textContent: title }), el('ul', {}, ...names.map(pick).map((x) => el('li', {}, el('b', { textContent: x.name }), el('span', { textContent: `${x.by}, ${x.when}` }), ...(x.via ? [el('span', { className: 'via', textContent: x.via })] : [])))));
   box.style.setProperty('--c', c);
   $('trio').append(box);
 });
@@ -83,7 +83,7 @@ const years = perYear(), most = Math.max(...years.map(([, n]) => n));
 $('tally-n').textContent = total; $('tally-from').textContent = years[0][0];
 $('tally-years').append(...years.map(([y, n]) => el('span', { className: 'yr' }, el('i', { style: `height: ${Math.round((n / most) * 100)}%` }), el('small', { textContent: `’${String(y).slice(2)}` }))));
 $('certs-in').append(...areas.map((name, i) => el('section', {}, el('h3', { textContent: name }),
-  el('ul', {}, ...credentials.filter((c) => c.area === i).map((c) => el('li', { textContent: c.name }, el('span', { textContent: `${c.by}, ${c.when}` })))))));
+  el('ul', {}, ...credentials.filter((c) => c.area === i).map((c) => el('li', { textContent: c.name, className: c.partOf ? 'part' : '' }, el('span', { textContent: `${c.by}, ${c.when}` }), ...((c.via || c.partOf) ? [el('span', { className: 'via', textContent: c.via || c.partOf })] : [])))))));
 $('all-certs').onclick = () => $('certs').showModal();
 
 /* ── own projects: a quiet list; the 3D apps open here, the rest in a new tab ── */

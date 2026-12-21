@@ -5,8 +5,9 @@ export const areas = ['Product and agile', 'Mortgage and finance', 'Cloud and AI
 export const credentials = [
   { name: 'SnowPro Core Certification', by: 'Snowflake', when: '2026', area: 3, top: true, why: 'Proctored proof I know the data platform my products run on' },
   { name: 'Professional Scrum Product Owner I', by: 'Scrum.org', when: '2019', area: 0, top: true, why: 'Owning a backlog and the value it delivers' },
-  { name: 'Accredited Mortgage Professional (AMP)', by: 'Mortgage Bankers Association', when: '2026', area: 1, top: true, why: 'The accreditation earned by completing the School of Mortgage Banking' },
-  { name: 'School of Mortgage Banking I, II and III', by: 'Mortgage Bankers Association', when: '2024 to 2026', area: 1, top: true, count: 3, why: 'How the mortgage business works, end to end' },
+  { name: 'Accredited Mortgage Professional (AMP)', by: 'Mortgage Bankers Association', when: '2026', area: 1, top: true, why: 'The accreditation earned by completing the School of Mortgage Banking',
+    via: 'Earned by completing School of Mortgage Banking I, II and III and passing two exams.' },
+  { name: 'School of Mortgage Banking I, II and III', by: 'Mortgage Bankers Association', when: '2024 to 2026', area: 1, count: 3, partOf: 'Completed toward the AMP accreditation.', why: 'How the mortgage business works, end to end' },
   { name: 'Azure AI Fundamentals', by: 'Microsoft', when: '2024', area: 2, top: true, why: 'Where AI fits in a product, and where it does not' },
   { name: 'Professional Scrum Master I', by: 'Scrum.org', when: '2019', area: 0, top: true, why: 'Helping teams deliver' },
   { name: 'Azure Fundamentals', by: 'Microsoft', when: '2023', area: 2 },

@@ -173,6 +173,8 @@ dialog::backdrop { background: rgb(27 43 54 / 0.75); }
 #certs h3 { font-size: 1.15rem; margin-bottom: 0.3rem; }
 #certs li { padding-block: 0.5rem; border-top: 1px solid var(--line); line-height: 1.35; }
 #certs li span { display: block; }
+.trio li .via, #certs li .via { display: block; margin-top: 0.3rem; font-size: 0.92rem; font-style: italic; }
+#certs li.part { padding-left: 1.2rem; border-top-style: dashed; }
 
 .no-gl #yarn, .no-gl .motion, .no-gl .labels { display: none; }
 
