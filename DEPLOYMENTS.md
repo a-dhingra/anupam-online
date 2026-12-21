@@ -1,0 +1,40 @@
+# Deployments
+
+theanupam.org is an Azure Static Web App (default address blue-moss-0877ff80f.2.azurestaticapps.net).
+anupam.org is hosted elsewhere and is not deployed from this repository. The workflow in `.github/workflows/` deploys every push to `main`
+to the live site, and builds a separate preview for every pull request into `main`.
+
+## Live before version 3.0.0
+
+| | |
+|---|---|
+| Commit | `1f791d9` on `main`, 2026-02-22, "Update experience section with sharper, metric-driven content" |
+| What it is | The original React and TypeScript portfolio (`package.json` name "Personal Portfolio Web Page", version 0.1.0) |
+| Status | Live on theanupam.org until version 3.0.0 is merged into `main` |
+
+## Version 3.0.0: "What's tangled?" (branch `untangled-blue`)
+
+A static site built with three.js and Vite, no framework. The visitor picks one of six problems and the 3D
+yarn untangles into a chart of how Anupam solved it.
+
+- Four-blue palette: ice #90d5ff, azure #57b9ff, steel #77b1d4 and slate #517891, with tints and shades.
+  Every background picks light or dark text by contrast (`src/tone.js`).
+- Photo and speech bubble on every answer; centred opening title.
+- Six problems: roadmap (data lineage of 15,000+ data points), bad data, report value traceability,
+  regulatory controls, five systems into one golden source, and 120 applications on one protocol.
+- Career led by "Business Systems Analyst III / Product Manager" at Arch Capital Group.
+- 24 certifications, including SnowPro Core (2026) and the Accredited Mortgage Professional (2026),
+  earned through School of Mortgage Banking I to III.
+
+Other palettes tried along the way stay in history on the `untangled` branch.
+
+## Rolling back
+
+If version 3.0.0 has been merged and needs to come down, revert the merge on `main` and push:
+
+```sh
+git revert -m 1 <merge commit>   # or, for a fast-forward merge: git revert <first>^..<last>
+git push origin main
+```
+
+Azure redeploys the previous site from that push. Keep this file updated whenever `main` changes.
