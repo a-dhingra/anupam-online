@@ -33,7 +33,7 @@ function open(i) {
   $('a-figure').textContent = p.figure; $('a-note').textContent = p.note;
   $('a-story').textContent = p.story; $('a-result').textContent = p.result;
   $('a-role').textContent = p.role; $('a-where').textContent = p.where;
-  $('ask').hidden = true; $('answer').hidden = false;
+  $('ask').hidden = true; $('ask-h').hidden = true; $('answer').hidden = false;
   $('next').textContent = i === problems.length - 1 ? 'Tell me yours' : 'Next tangle';
   paint(p.ground); setLabels(p.id);
   yarn?.to(p.id);
@@ -43,7 +43,7 @@ function open(i) {
 }
 function tangle() {
   const was = at; at = -1;
-  $('answer').hidden = true; $('ask').hidden = false;
+  $('answer').hidden = true; $('ask').hidden = false; $('ask-h').hidden = false;
   paint(HOME); setLabels('tangle'); yarn?.to('tangle', { seconds: 1.8 });
   place(); wake();
   $('asks').children[Math.max(0, was)].firstChild.focus({ preventScroll: true });
@@ -114,7 +114,10 @@ function place() {
   const host = where === 'top' ? knot : $('contact'), w = host.clientWidth, h = host.clientHeight, narrow = innerWidth <= 860;
   const text = host.querySelector(where === 'top' ? '.say:not([hidden])' : '.contact-in').getBoundingClientRect();
   const left = text.right - host.getBoundingClientRect().left;
-  yarn.layout(w, h, narrow ? { x: 14, y: 58, w: w - 28, h: innerHeight * 0.46 - 70 } : { x: left + w * 0.035, y: 70, w: w - left - w * 0.075, h: Math.min(h, innerHeight) - 130 });
+  // on the opening view the centred title sits above the knot, so start below it
+  const title = where === 'top' && !$('ask-h').hidden ? $('ask-h').getBoundingClientRect().bottom - host.getBoundingClientRect().top : 0;
+  const top = Math.max(narrow ? 58 : 70, title + 12);
+  yarn.layout(w, h, narrow ? { x: 14, y: top, w: w - 28, h: innerHeight * 0.46 - 70 } : { x: left + w * 0.035, y: top, w: w - left - w * 0.075, h: Math.min(h, innerHeight) - 60 - top });
 }
 function move(to) {
   if (to === where || !yarn) return;
