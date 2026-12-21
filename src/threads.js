@@ -15,6 +15,7 @@ const YARN = {
   light: ['#6f8aa5', '#b5733d', '#1f2e3d', '#8fa6bd', '#496580', '#2e4255'],
 };
 const CREAM = 0, CORAL = 1, GOLD = 2;
+const TARGET = 35; // the report cell being traced
 
 function rng(seed) {
   return () => {
@@ -72,7 +73,7 @@ export const shapes = {
   }), wobble: 0.008, labels: [['Month 1', -4.5, -2.95, 'start'], ['Month 15', 4.5, 2.68, 'end']] },
 
   // 100 records meet a gate; 15 are bad, one slips through
-  bad: { data: table((i, u, c) => {
+  bad: { flow: 1, data: table((i, u, c) => {
     if (i >= 100) { // the other 20 strands are the gate
       const s = (i - 100) / 19, a = u * TAU;
       return [0.1 + Math.cos(a) * 0.16 + (s - 0.5) * 0.12, Math.sin(a) * 2.95, Math.cos(a) * 0.5 + (s - 0.5) * 0.3, GOLD];
@@ -85,13 +86,24 @@ export const shapes = {
     return [u < 0.5 ? x : -0.05 - t * 0.5 - Math.sin(t * 9 + nth) * 0.42 * fall, mixn(y, -3.15 + c[1] * 0.28, fall), 0.08 + fall * (0.55 + c[2] * 0.5), CORAL];
   }), wobble: 0.01, labels: [['85% right', -4.6, 2.95, 'start'], ['99% right', 4.6, 2.95, 'end'], ['caught', -1.4, -3.1, 'end']] },
 
-  // length is time: 6 hours against 90 minutes
-  release: { data: table((i, u, c) => {
-    const after = i >= 60, s = i % 60, a = (s / 60) * TAU * 5, r = 0.1 + (s / 60) * 0.5;
-    const len = after ? 2.25 : 9;
-    const tw = a + u * len * 0.55;
-    return [-4.5 + u * len, (after ? -1.35 : 1.25) + Math.sin(tw) * r, Math.cos(tw) * r, after ? GOLD : s % 3 ? CREAM : 4];
-  }), wobble: 0.006, labels: [['Before: 6 hours', -4.5, 2.2, 'start'], ['After: 90 minutes', -4.5, -0.42, 'start']] },
+  // one value in a report, traced back through its logic to the source data
+  release: { flow: 1, data: table((i, u) => {
+    if (i < 80) { // the report: a grid of cells, each a small box
+      const col = i % 10, row = Math.floor(i / 10), x = 1.15 + col * 0.36, y = 2.1 - row * 0.6;
+      const hit = i === TARGET, p = u * 4, side = Math.floor(Math.min(p, 3.999)), f = p - side, w = hit ? 0.36 : 0.28, h = hit ? 0.5 : 0.4;
+      const [cx, cy] = [[f * w, 0], [w, f * h], [w - f * w, h], [0, h - f * h]][side];
+      return [x - (hit ? 0.04 : 0) + cx, y - h / 2 + cy, hit ? 0.18 : 0, hit ? GOLD : CREAM];
+    }
+    // the lineage: three sources, wound into one piece of logic, then into the value
+    const s = i - 80, src = s % 3, ys = 2.1 - src * 2.1, tx = 1.15 + (TARGET % 10) * 0.36, ty = 2.1 - Math.floor(TARGET / 10) * 0.6;
+    const bez = (a, b, c, d, t) => { const m = 1 - t; return m * m * m * a + 3 * m * m * t * b + 3 * m * t * t * c + t * t * t * d; };
+    const first = u < 0.5, v = first ? u * 2 : (u - 0.5) * 2;
+    const x = first ? bez(-4.6, -3.2, -2.5, -1.1, v) : bez(-1.1, 0.1, tx - 1.4, tx, v);
+    const y = first ? bez(ys, ys, 0, 0, v) : bez(0, 0, ty, ty, v);
+    const spread = first ? 0.06 + Math.sin(Math.PI * v) * 0.12 : Math.sin(Math.PI * v) * 0.16 * (1 - v * 0.6);
+    const a = s * 2.4 + u * 26, coil = Math.exp(-(((u - 0.5) / 0.045) ** 2)) * 0.3, b = u * 70 + s * 0.5; // the logic: a tight coil
+    return [x + Math.sin(b) * coil * 0.5, y + Math.cos(a) * spread + Math.cos(b) * coil, Math.sin(a) * spread + Math.sin(b) * coil + (first ? 0 : Math.sin(Math.PI * v) * 0.35), first ? 4 : GOLD];
+  }), wobble: 0.006, labels: [['Source data', -4.6, 2.65, 'start'], ['Logic', -1.1, -0.55, 'start'], ['300 reports', 4.75, 2.75, 'end']] },
 
   // 85 controls: 55 standing already, 30 added; the rest tie them together
   regulator: { data: table((i, u) => {
@@ -108,7 +120,7 @@ export const shapes = {
   }), wobble: 0.01, labels: [['5 systems', -4.6, 3.2, 'start'], ['1 golden source', 4.6, 0.95, 'end']] },
 
   // 120 applications, each with its own wave, settle into one
-  language: { data: table((i, u, c) => {
+  language: { flow: 1, data: table((i, u, c) => {
     const j = 1 - ease(0.3, 0.62, u), y = 2.75 - i * 0.0462;
     const own = Math.sin(u * TAU * (2 + c[0] * 5) + c[1] * TAU) * (0.3 + c[2] * 0.6) * j;
     return [-4.6 + u * 9.2, y * mixn(1, 0.86, j) + own, (c[3] - 0.5) * 1.8 * j, j > 0.4 ? i % 5 : CREAM];
@@ -117,11 +129,12 @@ export const shapes = {
 
 const vert = /* glsl */ `
   in float aPoint; in float aSide; in float aStrand;
-  uniform sampler2D uFrom, uTo; uniform float uT, uTime, uWobble, uShadow, uRadius;
+  uniform sampler2D uFrom, uTo; uniform float uT, uTime, uWobble, uShadow, uRadius, uSweep;
   uniform vec3 uYarn[6];
   out float vSide; out float vAlong; out vec3 vColor; out vec3 vAcross; out vec3 vFacing;
-  float stagger(float s) {
-    float d = fract(sin(s * 12.9898) * 43758.5453) * 0.45;
+  float stagger(float s, float k) {
+    // each strand starts at its own moment; flowing shapes instead sweep in from left to right
+    float d = mix(fract(sin(s * 12.9898) * 43758.5453), k / ${P - 1}.0, uSweep) * 0.45;
     float t = clamp((uT - d) / 0.55, 0.0, 1.0);
     return t * t * t * (t * (6.0 * t - 15.0) + 10.0);
   }
@@ -133,7 +146,7 @@ const vert = /* glsl */ `
     return p + uWobble * vec3(sin(uTime * 0.8 + a), cos(uTime * 0.7 + a * 1.3), sin(uTime * 0.6 + a * 0.8));
   }
   void main() {
-    float t = stagger(aStrand);
+    float t = stagger(aStrand, aPoint);
     vec3 p = at(aPoint, t);
     vec3 d = at(aPoint + 1.0, t) - at(aPoint - 1.0, t);
     ivec2 id = ivec2(int(aPoint), int(aStrand));
@@ -150,7 +163,7 @@ const vert = /* glsl */ `
 const frag = /* glsl */ `
   precision highp float;
   in float vSide; in float vAlong; in vec3 vColor; in vec3 vAcross; in vec3 vFacing;
-  uniform float uShadow; uniform vec3 uGround;
+  uniform float uShadow, uFlow, uTime; uniform vec3 uGround;
   out vec4 color;
   void main() {
     if (uShadow > 0.5) { color = vec4(uGround * 0.78, 1.0); return; }
@@ -158,7 +171,8 @@ const frag = /* glsl */ `
     float light = 0.62 + 0.5 * max(0.0, dot(n, normalize(vec3(-0.35, 0.8, 0.6))));
     float ply = 0.93 + 0.07 * sin(vAlong * 5.5 + vSide * 2.4);                // the twist in the yarn
     float edge = mix(0.72, 1.0, smoothstep(0.0, 0.55, 1.0 - abs(vSide)));
-    color = vec4(mix(uGround * 0.6, vColor, edge) * light * ply, 1.0);
+    float pulse = pow(0.5 + 0.5 * sin(vAlong * 0.32 - uTime * 2.6), 8.0);  // light running left to right
+    color = vec4(mix(uGround * 0.6, vColor, edge) * light * ply * (1.0 + uFlow * 0.5 * pulse), 1.0);
   }`;
 
 export function createThreads(canvas, still) {
@@ -184,7 +198,7 @@ export function createThreads(canvas, still) {
   const tex = (d) => { const t = new DataTexture(d, P, N, RGBAFormat, FloatType); t.needsUpdate = true; return t; };
   const from = tex(shapes.tangle.data.slice()), to = tex(shapes.tangle.data.slice());
   const shared = {
-    uFrom: { value: from }, uTo: { value: to }, uT: { value: 1 }, uTime: { value: 0 }, uWobble: { value: 0.07 }, uRadius: { value: 0.034 },
+    uFrom: { value: from }, uTo: { value: to }, uT: { value: 1 }, uTime: { value: 0 }, uWobble: { value: 0.07 }, uRadius: { value: 0.034 }, uSweep: { value: 0 }, uFlow: { value: 0 },
     uYarn: { value: YARN.dark.map(plain) }, uGround: { value: plain('#2e4255') },
   };
   const make = (shadow) => {
@@ -200,15 +214,17 @@ export function createThreads(canvas, still) {
   let ratio = Math.min(devicePixelRatio || 1, 2);
   let W = 1, H = 1, area = { x: 0, y: 0, w: 1, h: 1 }, zoomed = 0;
 
-  const staggered = (i, T) => { // same curve as the shader, for catching a half-finished move
-    const s = Math.sin(i * 12.9898) * 43758.5453, t = Math.min(1, Math.max(0, (T - (s - Math.floor(s)) * 0.45) / 0.55));
+  const staggered = (i, k, T) => { // same curve as the shader, for catching a half-finished move
+    const s = Math.sin(i * 12.9898) * 43758.5453, d = mixn(s - Math.floor(s), k / (P - 1), shared.uSweep.value) * 0.45;
+    const t = Math.min(1, Math.max(0, (T - d) / 0.55));
     return t * t * t * (t * (6 * t - 15) + 10);
   };
   function freeze() {
     const a = from.image.data, b = to.image.data, T = shared.uT.value;
-    for (let i = 0; i < N; i++) {
-      const t = staggered(i, T);
-      for (let k = i * P * 4; k < (i + 1) * P * 4; k += 4) { for (let q = 0; q < 3; q++) a[k + q] = mixn(a[k + q], b[k + q], t); if (t > 0.5) a[k + 3] = b[k + 3]; }
+    for (let i = 0; i < N; i++) for (let k = 0; k < P; k++) {
+      const t = staggered(i, k, T), o = (i * P + k) * 4;
+      for (let q = 0; q < 3; q++) a[o + q] = mixn(a[o + q], b[o + q], t);
+      if (t > 0.5) a[o + 3] = b[o + 3];
     }
     from.needsUpdate = true;
   }
@@ -221,7 +237,7 @@ export function createThreads(canvas, still) {
     to(name, { hold = false, seconds = 2.4, from: start } = {}) {
       if (start) { from.image.data.set(shapes[start].data); from.needsUpdate = true; } else freeze();
       to.image.data.set(shapes[name].data); to.needsUpdate = true;
-      current = name; held = hold ? 0 : null; speed = 1 / seconds;
+      current = name; held = hold ? 0 : null; speed = 1 / seconds; shared.uSweep.value = shapes[name].flow ?? 0;
       shared.uT.value = still && !hold ? 1 : 0;
     },
     setProgress(v) { held = v; },
@@ -253,6 +269,7 @@ export function createThreads(canvas, still) {
       u.uTime.value = time;
       const loose = current === 'tangle' || current === 'ball';
       u.uWobble.value += (shapes[current].wobble - u.uWobble.value) * Math.min(1, dt * 2);
+      u.uFlow.value += ((still ? 0 : shapes[current].flow ?? 0) * (u.uT.value >= 1 ? 1 : 0) - u.uFlow.value) * Math.min(1, dt * 2);
       u.uGround.value.lerp(groundTo, Math.min(1, dt * 3));
       u.uYarn.value.forEach((c, i) => c.lerp(yarnTo[i], Math.min(1, dt * 3)));
       // knots turn freely; charts face the reader

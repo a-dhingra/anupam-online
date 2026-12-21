@@ -31,7 +31,7 @@ function open(i) {
   const p = problems[i];
   $('a-ask').textContent = `“${p.ask}”`;
   $('a-figure').textContent = p.figure; $('a-note').textContent = p.note;
-  $('a-story').textContent = p.story; $('a-result').textContent = p.result;
+  $('a-story').textContent = p.story; $('a-result').textContent = p.result; $('a-result').hidden = !p.result;
   $('a-role').textContent = p.role; $('a-where').textContent = p.where;
   $('ask').hidden = true; $('ask-h').hidden = true; $('answer').hidden = false;
   $('next').textContent = i === problems.length - 1 ? 'Tell me yours' : 'Next tangle';
