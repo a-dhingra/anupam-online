@@ -11,8 +11,8 @@ export const N = 120, P = 110;
 // yarn colours; the fourth value of every point picks one. Two sets, from the same four colours:
 // light yarn for dark grounds, dark yarn for light ones. 0 = ordinary, 1 = wrong, 2 = the result.
 const YARN = {
-  dark: ['#baddff', '#ffdbbb', '#bafff5', '#fff6ee', '#8fb3d9', '#ffc08f'],
-  light: ['#6f8aa5', '#b5733d', '#1f2e3d', '#8fa6bd', '#496580', '#2e4255'],
+  dark: ['#77b1d4', '#517891', '#f4fafe', '#90d5ff', '#57b9ff', '#d6eefb'],
+  light: ['#77b1d4', '#57b9ff', '#1b2b36', '#517891', '#3e5d71', '#2b4252'],
 };
 const CREAM = 0, CORAL = 1, GOLD = 2;
 const TARGET = 35; // the report cell being traced
@@ -200,7 +200,7 @@ export function createThreads(canvas, still) {
   const from = tex(shapes.tangle.data.slice()), to = tex(shapes.tangle.data.slice());
   const shared = {
     uFrom: { value: from }, uTo: { value: to }, uT: { value: 1 }, uTime: { value: 0 }, uWobble: { value: 0.07 }, uRadius: { value: 0.034 }, uSweep: { value: 0 }, uFlow: { value: 0 },
-    uYarn: { value: YARN.dark.map(plain) }, uGround: { value: plain('#2e4255') },
+    uYarn: { value: YARN.dark.map(plain) }, uGround: { value: plain('#1b2b36') },
   };
   const make = (shadow) => {
     const m = new Mesh(geo, new ShaderMaterial({ glslVersion: GLSL3, vertexShader: vert, fragmentShader: frag, side: DoubleSide, uniforms: { ...shared, uShadow: { value: shadow } } }));
@@ -211,7 +211,7 @@ export function createThreads(canvas, still) {
 
   let current = 'tangle', speed = 1, held = null, time = 0;
   let yarnTo = YARN.dark.map(plain);
-  const groundTo = plain('#2e4255'), spin = { y: 0, x: 0, vy: 0 }, lean = { x: 0, y: 0 };
+  const groundTo = plain('#1b2b36'), spin = { y: 0, x: 0, vy: 0 }, lean = { x: 0, y: 0 };
   let ratio = Math.min(devicePixelRatio || 1, 2);
   let W = 1, H = 1, area = { x: 0, y: 0, w: 1, h: 1 }, zoomed = 0;
 
