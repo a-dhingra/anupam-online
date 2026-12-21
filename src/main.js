@@ -1,8 +1,8 @@
 import '@fontsource-variable/bricolage-grotesque';
 import './styles.css';
 import { problems } from './problems.js';
-import { credentials, areas, total } from './credentials.js';
-import { apps } from './projects.js';
+import { credentials, areas, total, perYear } from './credentials.js';
+import { projects } from './projects.js';
 import { tone } from './tone.js';
 
 const $ = (id) => document.getElementById(id);
@@ -71,24 +71,26 @@ function strands() {
 
 /* ── certificates: three reasons, two each; the rest in a dialog grouped by area ── */
 const pick = (n) => credentials.find((c) => c.name.startsWith(n));
-[['The job', '#1f2e3d', ['Professional Scrum Product Owner', 'Professional Scrum Master']],
- ['The industry', '#f0a868', ['School of Mortgage Banking', 'Mortgage Banking Basics']],
- ['The technology', '#6fa8e0', ['SnowPro Core', 'Azure AI']]].forEach(([title, c, names]) => {
+[['The job', '#1f2e3d', ['Professional Scrum Product Owner', 'Professional Scrum Master', 'Meta Data Analyst']],
+ ['The industry', '#f0a868', ['Accredited Mortgage Professional', 'School of Mortgage Banking', 'Mortgage Banking Basics']],
+ ['The technology', '#6fa8e0', ['SnowPro Core', 'Azure AI', 'Azure Fundamentals']]].forEach(([title, c, names]) => {
   const box = el('div', {}, el('h3', { textContent: title }), el('ul', {}, ...names.map(pick).map((x) => el('li', {}, el('b', { textContent: x.name }), el('span', { textContent: `${x.by}, ${x.when}` })))));
   box.style.setProperty('--c', c);
   $('trio').append(box);
 });
-$('all-certs').textContent = `See all ${total} certificates`;
+// the full count, and a bar per year to show it never stopped
+const years = perYear(), most = Math.max(...years.map(([, n]) => n));
+$('tally-n').textContent = total; $('tally-from').textContent = years[0][0];
+$('tally-years').append(...years.map(([y, n]) => el('span', { className: 'yr' }, el('i', { style: `height: ${Math.round((n / most) * 100)}%` }), el('small', { textContent: `’${String(y).slice(2)}` }))));
 $('certs-in').append(...areas.map((name, i) => el('section', {}, el('h3', { textContent: name }),
   el('ul', {}, ...credentials.filter((c) => c.area === i).map((c) => el('li', { textContent: c.name }, el('span', { textContent: `${c.by}, ${c.when}` })))))));
 $('all-certs').onclick = () => $('certs').showModal();
 
-/* ── the 3D apps ── */
-const pics = { racer: 'racing', plane: 'plane', ant: 'sixlegs', alien: 'alien', can: 'farta', knot: 'odyssey' };
-for (const a of apps) {
-  $('toys').append(el('li', {}, el('button', { type: 'button', onclick: () => play(a) },
-    el('img', { src: `/img/${pics[a.id]}.webp`, width: 640, height: 400, alt: '', loading: 'lazy' }),
-    el('b', { textContent: a.name }), el('span', { textContent: a.blurb.split('. ')[0].replace(/\.$/, '') + '.' }))));
+/* ── own projects: a quiet list; the 3D apps open here, the rest in a new tab ── */
+for (const a of projects) {
+  const inner = [el('b', { textContent: a.name }), el('span', { className: 'made', textContent: a.made }), el('span', { textContent: a.blurb.split('. ')[0].replace(/\.$/, '') + '.' }),
+    el('span', { className: 'go', textContent: a.link ? 'Visit ↗' : 'Open' })];
+  $('works').append(el('li', {}, a.link ? el('a', { href: a.link, target: '_blank', rel: 'noopener' }, ...inner) : el('button', { type: 'button', onclick: () => play(a) }, ...inner)));
 }
 function play(a) {
   $('player-h').textContent = a.name; $('player-open').href = a.url;

@@ -5,7 +5,8 @@ export const areas = ['Product and agile', 'Mortgage and finance', 'Cloud and AI
 export const credentials = [
   { name: 'SnowPro Core Certification', by: 'Snowflake', when: '2026', area: 3, top: true, why: 'Proctored proof I know the data platform my products run on' },
   { name: 'Professional Scrum Product Owner I', by: 'Scrum.org', when: '2019', area: 0, top: true, why: 'Owning a backlog and the value it delivers' },
-  { name: 'School of Mortgage Banking I and II', by: 'Mortgage Bankers Association', when: '2024, 2025', area: 1, top: true, count: 2, why: 'How the mortgage business works, end to end' },
+  { name: 'Accredited Mortgage Professional (AMP)', by: 'Mortgage Bankers Association', when: '2026', area: 1, top: true, why: 'The accreditation earned by completing the School of Mortgage Banking' },
+  { name: 'School of Mortgage Banking I, II and III', by: 'Mortgage Bankers Association', when: '2024 to 2026', area: 1, top: true, count: 3, why: 'How the mortgage business works, end to end' },
   { name: 'Azure AI Fundamentals', by: 'Microsoft', when: '2024', area: 2, top: true, why: 'Where AI fits in a product, and where it does not' },
   { name: 'Professional Scrum Master I', by: 'Scrum.org', when: '2019', area: 0, top: true, why: 'Helping teams deliver' },
   { name: 'Azure Fundamentals', by: 'Microsoft', when: '2023', area: 2 },
@@ -27,3 +28,13 @@ export const credentials = [
   { name: 'The Unix Workbench', by: 'Johns Hopkins University, on Coursera', when: '2020', area: 3 },
 ];
 export const total = credentials.reduce((n, c) => n + (c.count ?? 1), 0);
+/** How many were earned in each year, oldest first. '2024 to 2026' counts once in each of those years. */
+export function perYear() {
+  const tally = {};
+  for (const c of credentials) {
+    const ys = c.when.match(/\d{4}/g).map(Number);
+    const list = / to /.test(c.when) ? Array.from({ length: ys[1] - ys[0] + 1 }, (_, k) => ys[0] + k) : ys;
+    for (const y of list) tally[y] = (tally[y] ?? 0) + 1;
+  }
+  return Object.entries(tally).map(([y, n]) => [+y, n]).sort((a, b) => a[0] - b[0]);
+}

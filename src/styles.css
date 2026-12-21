@@ -124,14 +124,30 @@ button { cursor: pointer; }
 .trio li span, #certs li span { color: var(--fg-2); font-size: 0.98rem; }
 
 /* ── after hours ── */
-.after { --bg: var(--peach); background: var(--bg); color: var(--fg); padding-block: clamp(4.5rem, 9vw, 8rem); }
+.after { --bg: #eef7ff; background: var(--bg); color: var(--fg); padding-block: clamp(4.5rem, 9vw, 8rem); }
 .after .lead { margin-top: 1.2rem; }
-.toys { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2vw, 1.8rem); margin-top: 2.6rem; }
-.toys button { display: block; color: inherit; width: 100%; text-align: left; background: none; border: 0; padding: 0; }
-.toys img { width: 100%; height: auto; border-radius: 14px; transition: transform 0.25s; }
-.toys button:hover img { transform: translateY(-6px) rotate(-0.6deg); }
-.toys b { display: block; margin-top: 0.7rem; font-size: 1.25rem; }
-.toys button span { display: block; line-height: 1.4; color: var(--fg-2); }
+.works { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: clamp(1.5rem, 4vw, 4rem); margin-top: 2.4rem; }
+.works li { border-top: 1px solid var(--line); }
+.works a, .works button { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1.5rem; width: 100%; padding: 1.1rem 0; text-align: left; background: none; border: 0; color: inherit; text-decoration: none; line-height: 1.4; }
+.works b { font-size: 1.2rem; }
+.works .made { grid-column: 1; font-size: 0.92rem; color: var(--fg-2); }
+.works span:not(.made):not(.go) { grid-column: 1; }
+.works .go { grid-column: 2; grid-row: 1; align-self: center; font-size: 0.95rem; font-weight: 650; text-decoration: underline; text-underline-offset: 0.2em; }
+.works a:hover b, .works button:hover b { text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* the certificate count, made worth clicking */
+.tally { --bg: var(--navy-deep); display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 1rem clamp(1.2rem, 3vw, 2.6rem); width: 100%; padding: clamp(1.2rem, 2.5vw, 1.8rem) clamp(1.2rem, 3vw, 2.4rem); border: 0; border-radius: 18px; background: var(--bg); text-align: left; transition: transform 0.2s, box-shadow 0.2s; }
+.tally:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -14px rgb(31 46 61 / 0.55); }
+.tally-n { font-size: clamp(3.4rem, 6vw, 5rem); font-weight: 780; line-height: 0.9; letter-spacing: -0.04em; color: var(--mint); }
+.tally-say { display: grid; gap: 0.3rem; line-height: 1.35; }
+.tally-say b { font-size: 1.3rem; }
+.tally-say > span { color: var(--fg-2); max-width: 30rem; }
+.tally-years { display: flex; align-items: flex-end; gap: 0.35rem; height: 4.2rem; }
+.yr { display: grid; grid-template-rows: 1fr auto; justify-items: center; height: 100%; width: 1.5rem; gap: 0.25rem; }
+.yr i { align-self: end; width: 0.7rem; min-height: 0.35rem; border-radius: 3px; background: var(--peach); }
+.yr small { font-size: 0.72rem; color: var(--fg-2); }
+.tally-go { justify-self: end; padding: 0.7rem 1.3rem; border-radius: 99px; background: var(--mint); color: var(--ink); font-weight: 700; white-space: nowrap; }
+.tally:hover .tally-go { background: var(--cream); }
 .more { margin-top: 2.2rem; }
 
 /* ── contact ── */
@@ -192,7 +208,10 @@ dialog::backdrop { background: rgb(31 46 61 / 0.75); }
   .sides td[data-who]:last-child::before { color: var(--pm); }
   #roles li { grid-template-columns: 1fr; }
   .trio { grid-template-columns: 1fr; }
-  .toys { grid-template-columns: 1fr 1fr; }
+  .works { grid-template-columns: 1fr; }
+  .tally { grid-template-columns: auto 1fr; }
+  .tally-years { grid-column: 1 / -1; }
+  .tally-go { grid-column: 1 / -1; justify-self: start; }
   .contact { align-items: flex-end; }
   .contact-in { width: auto; margin-inline: var(--gutter); padding-top: 42vh; padding-top: 42svh; }
   #certs-in { columns: 1; }
