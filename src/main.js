@@ -7,7 +7,7 @@ import { tone } from './tone.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-const HOME = '#000000';
+const HOME = '#2e4255';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const knot = $('top'), canvas = $('yarn'), labels = $('labels'), slot = $('slot');
 let yarn = null, shapes = {}, paused = reduced.matches, at = -1, wake = () => {};
@@ -66,14 +66,14 @@ function strands() {
     return d;
   };
   const line = (d, c) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('stroke', c); return p; };
-  svg.replaceChildren(line(path(1, h - 10), '#a35e47'), line(path(-1, join), '#000000'));
+  svg.replaceChildren(line(path(1, h - 10), '#bafff5'), line(path(-1, join), '#ffdbbb'));
 }
 
 /* ── certificates: three reasons, two each; the rest in a dialog grouped by area ── */
 const pick = (n) => credentials.find((c) => c.name.startsWith(n));
-[['The job', '#000000', ['Professional Scrum Product Owner', 'Professional Scrum Master']],
- ['The industry', '#9c9a9a', ['School of Mortgage Banking', 'Mortgage Banking Basics']],
- ['The technology', '#a35e47', ['SnowPro Core', 'Azure AI']]].forEach(([title, c, names]) => {
+[['The job', '#1f2e3d', ['Professional Scrum Product Owner', 'Professional Scrum Master']],
+ ['The industry', '#f0a868', ['School of Mortgage Banking', 'Mortgage Banking Basics']],
+ ['The technology', '#6fa8e0', ['SnowPro Core', 'Azure AI']]].forEach(([title, c, names]) => {
   const box = el('div', {}, el('h3', { textContent: title }), el('ul', {}, ...names.map(pick).map((x) => el('li', {}, el('b', { textContent: x.name }), el('span', { textContent: `${x.by}, ${x.when}` })))));
   box.style.setProperty('--c', c);
   $('trio').append(box);
