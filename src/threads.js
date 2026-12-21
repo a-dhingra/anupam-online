@@ -11,8 +11,8 @@ export const N = 120, P = 110;
 // yarn colours; the fourth value of every point picks one. Two sets, from the same four colours:
 // light yarn for dark grounds, dark yarn for light ones. 0 = ordinary, 1 = wrong, 2 = the result.
 const YARN = {
-  dark: ['#cbcbcb', '#8fa2b6', '#ffffe3', '#a3a3a3', '#b9c6d3', '#e6e6c8'],
-  light: ['#9a9a9a', '#6d8196', '#3a3a3a', '#b5b5b5', '#56677a', '#4a4a4a'],
+  dark: ['#9c9a9a', '#c98a74', '#f4f3f3', '#c8c6c6', '#a35e47', '#e6e5e5'],
+  light: ['#6e6c6c', '#a35e47', '#000000', '#8a8888', '#7e4434', '#464646'],
 };
 const CREAM = 0, CORAL = 1, GOLD = 2;
 
@@ -185,7 +185,7 @@ export function createThreads(canvas, still) {
   const from = tex(shapes.tangle.data.slice()), to = tex(shapes.tangle.data.slice());
   const shared = {
     uFrom: { value: from }, uTo: { value: to }, uT: { value: 1 }, uTime: { value: 0 }, uWobble: { value: 0.07 }, uRadius: { value: 0.034 },
-    uYarn: { value: YARN.dark.map(plain) }, uGround: { value: plain('#4a4a4a') },
+    uYarn: { value: YARN.dark.map(plain) }, uGround: { value: plain('#000000') },
   };
   const make = (shadow) => {
     const m = new Mesh(geo, new ShaderMaterial({ glslVersion: GLSL3, vertexShader: vert, fragmentShader: frag, side: DoubleSide, uniforms: { ...shared, uShadow: { value: shadow } } }));
@@ -196,7 +196,7 @@ export function createThreads(canvas, still) {
 
   let current = 'tangle', speed = 1, held = null, time = 0;
   let yarnTo = YARN.dark.map(plain);
-  const groundTo = plain('#4a4a4a'), spin = { y: 0, x: 0, vy: 0 }, lean = { x: 0, y: 0 };
+  const groundTo = plain('#000000'), spin = { y: 0, x: 0, vy: 0 }, lean = { x: 0, y: 0 };
   let ratio = Math.min(devicePixelRatio || 1, 2);
   let W = 1, H = 1, area = { x: 0, y: 0, w: 1, h: 1 }, zoomed = 0;
 
