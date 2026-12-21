@@ -1,6 +1,7 @@
 # Deployments
 
-anupam.org is an Azure Static Web App. The workflow in `.github/workflows/` deploys every push to `main`
+theanupam.org is an Azure Static Web App (default address blue-moss-0877ff80f.2.azurestaticapps.net).
+anupam.org is hosted elsewhere and is not deployed from this repository. The workflow in `.github/workflows/` deploys every push to `main`
 to the live site, and builds a separate preview for every pull request into `main`.
 
 ## Live before version 3.0.0
@@ -9,7 +10,7 @@ to the live site, and builds a separate preview for every pull request into `mai
 |---|---|
 | Commit | `1f791d9` on `main`, 2026-02-22, "Update experience section with sharper, metric-driven content" |
 | What it is | The original React and TypeScript portfolio (`package.json` name "Personal Portfolio Web Page", version 0.1.0) |
-| Status | Live on anupam.org until version 3.0.0 is merged into `main` |
+| Status | Live on theanupam.org until version 3.0.0 is merged into `main` |
 
 ## Version 3.0.0: "What's tangled?" (branch `untangled-blue`)
 
