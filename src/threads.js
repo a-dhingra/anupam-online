@@ -173,7 +173,7 @@ const frag = /* glsl */ `
     float ply = 0.93 + 0.07 * sin(vAlong * 5.5 + vSide * 2.4);                // the twist in the yarn
     float edge = mix(0.72, 1.0, smoothstep(0.0, 0.55, 1.0 - abs(vSide)));
     float pulse = pow(0.5 + 0.5 * sin(vAlong * 0.32 - uTime * 2.6), 8.0);  // light running left to right
-    color = vec4(mix(uGround * 0.6, vColor, edge) * light * ply * (1.0 + uFlow * 0.5 * pulse), 1.0);
+    color = vec4(mix(uGround * 0.6, vColor, edge) * light * ply * (1.0 + uFlow * 0.15 * pulse), 1.0);  // a faint glow, not a beam
   }`;
 
 export function createThreads(canvas, still) {
