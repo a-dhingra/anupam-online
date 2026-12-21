@@ -85,7 +85,6 @@ button { cursor: pointer; }
 .voice .face { width: 3.6rem; height: 3.6rem; margin-top: 0.2rem; }
 .bubble { position: relative; flex: 1; display: grid; gap: 0.55rem; padding: 0.9rem 1.1rem; border-radius: 4px 18px 18px 18px; background: var(--bubble); line-height: 1.45; }
 .bubble::before { content: ''; position: absolute; left: -0.7rem; top: 0; border-top: 0.9rem solid var(--bubble); border-left: 0.75rem solid transparent; }
-.bubble .who { font-size: 0.92rem; font-weight: 700; color: var(--fg); letter-spacing: 0.01em; }
 .labels span { position: absolute; z-index: 1; left: 0; top: 0; font-weight: 650; font-size: clamp(0.95rem, 1.35vw, 1.2rem); white-space: nowrap; opacity: 0; transition: opacity 0.5s; pointer-events: none; }
 .labels.on span { opacity: 1; }
 .motion { position: absolute; z-index: 2; right: var(--gutter); bottom: 1.1rem; background: none; border: 0; padding: 0.5rem 0; text-decoration: underline; text-underline-offset: 0.2em; font-size: 0.95rem; }
