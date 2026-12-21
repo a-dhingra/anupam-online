@@ -75,9 +75,11 @@ button { cursor: pointer; }
 /* Anupam, speaking */
 .face { flex: none; width: 4.2rem; height: 4.2rem; border-radius: 50%; object-fit: cover; object-position: center; border: 3px solid var(--fg); background: var(--sky); }
 .hello { display: flex; align-items: center; gap: 0.95rem; line-height: 1.25; }
-.hello b { display: block; font-size: 1.2rem; }
+.hello b { display: block; font-size: calc(1.2rem + 4px); }
 .hello span span { display: block; color: var(--fg-2); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.06em; }
 #ask .lead { font-size: calc(1.25rem + 2px); }
+#ask { margin-top: clamp(1rem, 6vh, 3.5rem); }
+#ask .asks { margin-top: 1.1rem; margin-left: 2rem; }
 .voice { display: flex; align-items: flex-start; gap: 0.9rem; }
 .voice .face { width: 3.6rem; height: 3.6rem; margin-top: 0.2rem; }
 .bubble { position: relative; flex: 1; display: grid; gap: 0.55rem; padding: 0.9rem 1.1rem; border-radius: 4px 18px 18px 18px; background: var(--bubble); line-height: 1.45; }
@@ -163,6 +165,8 @@ dialog::backdrop { background: rgb(31 46 61 / 0.75); }
   .say { gap: 0.8rem; padding-block: 0 1rem; }
   .say .lead { font-size: 1.1rem; }
   #ask .lead { font-size: calc(1.1rem + 2px); }
+  #ask { margin-top: clamp(0.75rem, 4vh, 2rem); }
+  #ask .asks { margin-top: 0.7rem; }
   .face { width: 3.4rem; height: 3.4rem; }
   .voice .face { width: 3rem; height: 3rem; }
   .bubble { padding: 0.7rem 0.95rem; gap: 0.4rem; font-size: 0.98rem; }
@@ -176,6 +180,7 @@ dialog::backdrop { background: rgb(31 46 61 / 0.75); }
   .top nav { gap: 0.95rem; font-size: 0.98rem; }
   .say { width: auto; margin: 0 var(--gutter); padding-top: 46vh; padding-top: 46svh; padding-bottom: 4rem; pointer-events: none; }
   .say > * { pointer-events: auto; }
+  #ask { margin-top: 0; }
   .knot .motion { right: auto; left: var(--gutter); }
   .sides thead { display: none; }
   .sides tr, .sides tbody td, .sides tbody th { display: block; width: auto; }
