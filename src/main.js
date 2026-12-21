@@ -13,7 +13,7 @@ const knot = $('top'), canvas = $('yarn'), labels = $('labels'), slot = $('slot'
 let yarn = null, shapes = {}, paused = reduced.matches, at = -1, wake = () => {};
 
 /* ── pick a problem ── */
-problems.forEach((p, i) => $('asks').append(el('li', {}, el('button', { type: 'button', onclick: () => open(i) }, el('span', { textContent: `“${p.ask}”` }), el('span', { className: 'cue', textContent: '→', ariaHidden: 'true' })))));
+problems.forEach((p, i) => $('asks').append(el('li', {}, el('button', { type: 'button', onclick: () => open(i) }, el('span', { textContent: `“${p.ask}”` })))));
 
 function paint(hex) {
   knot.style.setProperty('--bg', hex);

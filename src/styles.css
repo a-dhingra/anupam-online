@@ -54,9 +54,6 @@ button { cursor: pointer; }
 .asks button::after { content: ''; flex: none; align-self: center; width: 0.7rem; height: 0.7rem; border-radius: 50%; border: 2px solid currentColor; transition: background-color 0.2s; }
 .asks button:hover, .asks button:focus-visible { padding-inline: 0.8rem; background: color-mix(in srgb, var(--fg) 12%, transparent); }
 .asks button:hover::after { background: currentColor; }
-.asks .cue { margin-left: auto; align-self: center; font-weight: 700; color: var(--accent); opacity: 0; transform: translateX(-0.4rem); transition: opacity 0.2s, transform 0.2s; }
-.asks button:hover .cue, .asks button:focus-visible .cue { opacity: 1; transform: none; }
-@media (hover: none) { .asks .cue { display: none; } }
 
 .answer h2 { font-size: clamp(1.5rem, 2.3vw, 2.1rem); line-height: 1.12; font-weight: 600; max-width: none; letter-spacing: -0.015em; }
 .answer h2:focus { outline: none; }
