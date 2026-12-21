@@ -142,7 +142,8 @@ const vert = /* glsl */ `
     ivec2 id = ivec2(int(clamp(k, 0.0, ${P - 1}.0)), int(aStrand));
     vec3 p = mix(texelFetch(uFrom, id, 0).xyz, texelFetch(uTo, id, 0).xyz, t);
     p.z += sin(t * 3.14159) * (fract(aStrand * 0.618) - 0.3) * 3.2;         // strands lift past each other
-    float a = k * 0.09 + aStrand * 1.7;
+    // the gentle sway travels along each strand: leftward by default, rightward on flowing shapes
+    float a = k * 0.09 * (1.0 - 2.0 * uSweep) + aStrand * 1.7;
     return p + uWobble * vec3(sin(uTime * 0.8 + a), cos(uTime * 0.7 + a * 1.3), sin(uTime * 0.6 + a * 0.8));
   }
   void main() {
