@@ -75,6 +75,7 @@ button { cursor: pointer; }
 /* Anupam, speaking */
 .face { flex: none; width: 4.2rem; height: 4.2rem; border-radius: 50%; object-fit: cover; object-position: center; border: 3px solid var(--fg); background: var(--steel); }
 .hello { display: flex; align-items: center; gap: 0.95rem; line-height: 1.25; }
+.hello .face { width: 5.94rem; height: 5.94rem; } /* 2x the area of the base 4.2rem */
 .hello b { display: block; font-size: calc(1.2rem + 4px); }
 .hello span span { display: block; color: var(--fg-2); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.06em; }
 #ask .lead { font-size: calc(1.25rem + 2px); margin-block: 0.9rem 0.6rem; }
@@ -187,6 +188,7 @@ dialog::backdrop { background: rgb(27 43 54 / 0.75); }
   #ask .asks { margin-top: 0.7rem; }
   .face { width: 3.4rem; height: 3.4rem; }
   .voice .face { width: 3rem; height: 3rem; }
+  .hello .face { width: 4.8rem; height: 4.8rem; } /* 2x the area of 3.4rem */
   .bubble { padding: 0.7rem 0.95rem; gap: 0.4rem; font-size: 0.98rem; }
   .asks button { padding: 0.5rem 0; font-size: 1.1rem; }
   .figure strong { font-size: clamp(3.4rem, 6.4vw, 5.6rem); }
