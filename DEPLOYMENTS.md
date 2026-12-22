@@ -39,6 +39,20 @@ Released 2026-12-22, from feedback that the photo was too small.
 
 Version 3.0.0 is merge commit `609f401`. To go back to it, revert the 3.0.1 merge commit.
 
+## Version 3.1.0: Code Art Studio at /studio/ (branch `feature/code-art-studio`)
+
+- Code Art Studio now lives on this site at theanupam.org/studio/ (`public/studio/index.html`). It was a separate
+  Azure Static Web App at green-sand-067e6130f.2.azurestaticapps.net.
+- The redesign is built with three.js and WebGL shaders. Patterns are drawn in 2D on an offscreen canvas and wrapped
+  around a 3D shape the visitor can paint on, then saved as a wallpaper (screen, 4K, phone, square) or a tileable
+  texture. It has a moving shader backdrop, bloom, drifting particles, and ripples where the brush touches.
+- The page is self-contained, with no build step: Vite copies it as is, and it loads three.js 0.170.0 from jsDelivr.
+  It has a "← theanupam.org" link back to the home page.
+- The Code Art Studio entry in `src/projects.js` now points to `/studio/`, with new wording.
+- green-sand is unchanged and still serves the old p5.js page.
+
+To go back to 3.0.1, revert the 3.1.0 merge commit.
+
 ## Rolling back
 
 To take down the latest version, revert the merge on `main` and push:
