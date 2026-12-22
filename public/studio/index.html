@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Art Studio</title>
+<meta name="description" content="Generative patterns drawn in 2D and wrapped onto a 3D shape you can paint on. Save the result as a wallpaper or a tileable texture.">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="canonical" href="https://theanupam.org/studio/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+:root {
+  --bg: #0b0b0b;
+  --panel: #141414;
+  --glass: rgba(18, 18, 18, .84);
+  --line: #252525;
+  --line-2: #353535;
+  --text: #ece9e3;
+  --muted: #918e88;
+  --dim: #66635e;
+  --edge: #e8912d;
+  --serif: "Instrument Serif", Georgia, serif;
+  --sans: "Geist", system-ui, -apple-system, sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--text); font: 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--edge); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 348px; height: 100svh; }
+
+/* ── Stage ─────────────────────────────── */
+.stage { position: relative; overflow: hidden; min-width: 0; background: #0b0b0b; }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#gl.over { cursor: crosshair; }
+#gl.turning { cursor: grabbing; }
+
+.brand { position: absolute; top: 20px; left: 24px; pointer-events: none; }
+.brand h1 { font: 400 32px/1 var(--serif); letter-spacing: -.01em; }
+.brand h1 em { color: var(--edge); }
+.brand .home { display: inline-block; margin-bottom: 8px; font: 11px var(--mono); color: var(--muted); text-decoration: none; letter-spacing: .03em; pointer-events: auto; }
+.brand .home:hover, .brand .home:focus-visible { color: var(--text); }
+.on-light .brand .home { color: #5a5752; }
+.brand p { margin-top: 6px; font: 11px var(--mono); color: var(--muted); letter-spacing: .03em; }
+
+.topright { position: absolute; top: 18px; right: 18px; display: flex; gap: 8px; }
+
+.flat {
+  position: absolute; left: 24px; top: 116px;
+  width: 232px;
+  padding: 8px 8px 6px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+}
+.flat canvas { display: block; width: 100%; aspect-ratio: 2 / 1; border-radius: 4px; cursor: crosshair; touch-action: none; }
+.flat figcaption { display: flex; justify-content: space-between; margin-top: 6px; font: 10px var(--mono); color: var(--dim); }
+.flat button { background: none; border: 0; color: var(--dim); font: inherit; }
+.flat button:hover { color: var(--text); }
+.flat.min canvas { display: none; }
+
+.frame {
+  position: absolute;
+  pointer-events: none;
+  border: 1px dashed rgba(255, 255, 255, .32);
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .22);
+  transition: all .25s ease;
+}
+.frame span { position: absolute; bottom: -18px; right: 0; font: 10px var(--mono); color: rgba(255,255,255,.55); white-space: nowrap; }
+
+.on-light .brand h1 { color: #151515; }
+.on-light .brand p { color: #5a5752; }
+.on-light .frame { border-color: rgba(0, 0, 0, .35); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .07); }
+.on-light .frame span { color: rgba(0, 0, 0, .55); }
+
+.dock {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px;
+  max-width: calc(100% - 24px);
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dock .sep { width: 1px; align-self: stretch; background: var(--line); margin: 4px 2px; flex: none; }
+.tool {
+  flex: none;
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 34px; padding: 0 10px;
+  border: 0; border-radius: 8px;
+  background: none; color: var(--muted);
+  font-size: 12px;
+}
+.tool svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tool:hover { color: var(--text); background: #1f1f1f; }
+.tool[aria-pressed="true"] { color: var(--text); background: #2a2a2a; }
+.tool.big[aria-pressed="true"] { background: var(--edge); color: #170d02; }
+.brushes, .swatches { display: flex; gap: 2px; flex: none; }
+.dock.turn .paint-only { opacity: .35; }
+.swatch {
+  width: 22px; height: 22px; flex: none;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.15);
+  margin: 0 1px;
+}
+.swatch[aria-pressed="true"] { border-color: var(--text); }
+.size { display: flex; align-items: center; gap: 8px; flex: none; padding: 0 6px; }
+.size input[type="range"] { width: 84px; }
+.size i { display: block; border-radius: 50%; background: var(--text); flex: none; }
+.size-dot { width: 22px; height: 22px; display: grid; place-items: center; }
+
+.coach {
+  position: absolute; left: 50%; bottom: 82px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 10px 10px 16px;
+  background: var(--text); color: #121212;
+  border-radius: 10px;
+  font-size: 13px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  white-space: nowrap;
+  transition: opacity .3s, transform .3s;
+}
+.coach button { border: 0; background: #121212; color: var(--text); border-radius: 6px; padding: 6px 10px; font-size: 12px; flex: none; }
+.coach.off { opacity: 0; transform: translate(-50%, 8px); pointer-events: none; }
+
+.busy { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.6); font: 12px var(--mono); color: var(--text); opacity: 0; pointer-events: none; transition: opacity .15s; }
+.busy.on { opacity: 1; pointer-events: auto; }
+.nogl { position: absolute; inset: auto 0 90px; display: none; text-align: center; padding: 0 2rem; color: var(--muted); font-size: 13px; }
+.no-webgl .nogl { display: block; }
+.no-webgl .frame, .no-webgl #flat-toggle { display: none; }
+.no-webgl .flat { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(86%, 960px); }
+
+/* ── Buttons and inputs ────────────────── */
+.btn {
+  height: 36px; padding: 0 12px;
+  border: 1px solid var(--line-2); border-radius: 8px;
+  background: rgba(20,20,20,.7);
+  font-size: 13px;
+  backdrop-filter: blur(8px);
+  transition: background .15s, border-color .15s;
+}
+.btn:hover { background: #222; border-color: #474747; }
+.btn.primary { background: var(--edge); border-color: var(--edge); color: #170d02; font-weight: 600; }
+.btn.primary:hover { background: #f29e3d; }
+
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; background: transparent; --pct: 50%; }
+input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(var(--edge), var(--edge)) 0 / var(--pct) 100% no-repeat, var(--line-2); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border-radius: 50%; border: 0; background: var(--text); }
+input[type="range"]::-moz-range-track { height: 2px; background: var(--line-2); }
+input[type="range"]::-moz-range-progress { height: 2px; background: var(--edge); }
+input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; border: 0; background: var(--text); }
+
+/* ── Panel ─────────────────────────────── */
+.panel {
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  overflow-y: auto;
+  padding: 24px 22px 26px;
+  display: flex; flex-direction: column; gap: 26px;
+  scrollbar-width: thin; scrollbar-color: var(--line-2) transparent;
+}
+.group h2 {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--dim); margin-bottom: 12px;
+}
+.group h2 span { letter-spacing: .02em; text-transform: none; }
+.lede { color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+.patterns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pattern {
+  display: grid; gap: 6px;
+  padding: 5px 5px 7px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: none; color: var(--muted);
+  text-align: left; font-size: 12px;
+  transition: border-color .15s, color .15s;
+}
+.pattern canvas { display: block; width: 100%; aspect-ratio: 2 / 1; border-radius: 4px; background: #1a1a1a; }
+.pattern span { display: flex; justify-content: space-between; padding: 0 3px; }
+.pattern kbd { font: 10px var(--mono); color: var(--dim); }
+.pattern:hover { color: var(--text); border-color: var(--line-2); }
+.pattern[aria-pressed="true"] { color: var(--text); border-color: var(--edge); }
+
+.seed { display: grid; grid-template-columns: 36px 1fr 36px; gap: 6px; }
+.seed input {
+  height: 36px; min-width: 0; text-align: center;
+  font: 500 15px var(--mono);
+  background: #0f0f0f; border: 1px solid var(--line-2); border-radius: 8px;
+  -moz-appearance: textfield;
+}
+.seed input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+.param { display: grid; grid-template-columns: 1fr auto; row-gap: 4px; margin-bottom: 12px; }
+.param:last-child { margin-bottom: 0; }
+.param label { color: var(--muted); font-size: 13px; }
+.param output { font: 12px var(--mono); }
+.param input { grid-column: 1 / -1; }
+
+.palettes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.palette {
+  display: grid; gap: 5px;
+  padding: 5px 5px 6px;
+  border: 1px solid var(--line); border-radius: 7px;
+  background: none; color: var(--muted);
+  font-size: 10.5px; text-align: left;
+}
+.palette i { display: flex; height: 12px; border-radius: 2px; overflow: hidden; }
+.palette i b { flex: 1; }
+.palette:hover { border-color: var(--line-2); color: var(--text); }
+.palette[aria-pressed="true"] { border-color: var(--edge); color: var(--text); }
+.pickers { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+.pickers input {
+  width: 28px; height: 28px; padding: 0;
+  border: 1px solid var(--line-2); border-radius: 50%;
+  background: none; cursor: pointer;
+  -webkit-appearance: none; appearance: none; overflow: hidden;
+}
+.pickers input::-webkit-color-swatch-wrapper { padding: 0; }
+.pickers input::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.pickers input::-moz-color-swatch { border: 0; border-radius: 50%; }
+.pickers span { margin-left: auto; font: 11px var(--mono); color: var(--dim); }
+
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; }
+.seg button { height: 30px; border: 0; border-radius: 5px; background: none; color: var(--muted); font-size: 12px; }
+.seg button:hover { color: var(--text); }
+.seg button[aria-pressed="true"] { background: #282828; color: var(--text); }
+.label { font-size: 12px; color: var(--dim); margin: 12px 0 6px; }
+
+.objects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.object {
+  display: grid; justify-items: center; gap: 4px;
+  padding: 10px 4px 8px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: none; color: var(--muted); font-size: 12px;
+}
+.object svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.object:hover { color: var(--text); border-color: var(--line-2); }
+.object[aria-pressed="true"] { color: var(--text); border-color: var(--edge); }
+.object[aria-pressed="true"] svg { stroke: var(--edge); }
+
+.switch { display: flex; align-items: center; justify-content: space-between; color: var(--muted); cursor: pointer; padding: 3px 0; }
+.switch input { -webkit-appearance: none; appearance: none; width: 36px; height: 20px; border-radius: 10px; background: var(--line-2); position: relative; cursor: pointer; transition: background .2s; }
+.switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--text); transition: transform .2s; }
+.switch input:checked { background: var(--edge); }
+.switch input:checked::after { transform: translateX(16px); }
+.switch input:disabled { opacity: .4; }
+.note { margin-top: 8px; font-size: 12px; color: var(--dim); line-height: 1.5; }
+
+.formats { display: grid; gap: 4px; }
+.format {
+  display: flex; justify-content: space-between; align-items: center;
+  height: 36px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: none; color: var(--muted); font-size: 13px;
+}
+.format small { font: 11px var(--mono); color: var(--dim); }
+.format:hover { color: var(--text); border-color: var(--line-2); }
+.format[aria-pressed="true"] { color: var(--text); border-color: var(--edge); }
+.format[aria-pressed="true"] small { color: var(--edge); }
+.save-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.save-row .primary { grid-column: 1 / -1; height: 44px; }
+
+.pieces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.piece { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: #0f0f0f; }
+.piece .open { all: unset; cursor: pointer; display: block; width: 100%; height: 100%; }
+.piece .open:focus-visible { outline: 2px solid var(--edge); outline-offset: -2px; }
+.piece img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
+.piece:hover img { transform: scale(1.06); }
+.piece .x { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: rgba(0,0,0,.7); color: var(--text); font-size: 12px; line-height: 20px; opacity: 0; transition: opacity .15s; }
+.piece:hover .x, .piece:focus-within .x { opacity: 1; }
+.piece .p { position: absolute; left: 4px; bottom: 4px; font: 9px var(--mono); background: rgba(0,0,0,.6); padding: 1px 4px; border-radius: 3px; color: var(--text); pointer-events: none; }
+
+.keys summary { cursor: pointer; font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); list-style: none; }
+.keys summary::after { content: " +"; }
+.keys[open] summary::after { content: " −"; }
+.keys dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+.keys dt { font: 11px var(--mono); color: var(--text); }
+.foot { margin-top: auto; font-size: 12px; color: var(--dim); }
+
+.toast { position: fixed; left: 50%; top: 20px; transform: translate(-50%, -10px); padding: 8px 14px; border-radius: 8px; background: var(--text); color: #111; font: 500 12px var(--mono); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 10; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 860px) {
+  .app { display: block; height: auto; }
+  .stage { height: 70svh; min-height: 440px; }
+  .brand { top: 14px; left: 16px; }
+  .brand h1 { font-size: 26px; }
+  .brand p { display: none; }
+  .topright { top: 12px; right: 12px; }
+  .topright #copy { display: none; }
+  .flat { left: auto; right: 12px; top: 60px; width: 132px; padding: 5px 5px 3px; }
+  .flat figcaption { display: none; }
+  .dock { left: 8px; right: 8px; transform: none; bottom: 10px; }
+  .coach { bottom: 70px; white-space: normal; width: calc(100% - 32px); }
+  .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; padding: 24px 16px 32px; }
+  .keys, .pattern kbd { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage" id="stage">
+    <canvas id="gl" aria-label="3D shape wearing the pattern. Drag across it to paint, drag the background to turn it."></canvas>
+    <div class="frame" id="frame"><span id="frame-label"></span></div>
+
+    <header class="brand">
+      <a class="home" href="/">← theanupam.org</a>
+      <h1>Code Art <em>Studio</em></h1>
+      <p>Patterns drawn in 2D, wrapped onto 3D</p>
+    </header>
+
+    <div class="topright">
+      <button class="btn" id="copy">Copy link</button>
+      <button class="btn primary" id="surprise" title="Shortcut: X">Surprise me</button>
+    </div>
+
+    <figure class="flat" id="flat">
+      <canvas id="flat-canvas" aria-label="The flat pattern. You can paint here too."></canvas>
+      <figcaption><span>Flat texture · tiles left to right</span><button id="flat-toggle">Hide</button></figcaption>
+    </figure>
+    <p class="nogl">This browser can't show the 3D view, so you're painting on the flat pattern instead.</p>
+
+    <div class="coach off" id="coach">
+      <span>Drag across the shape to paint on it. Drag the background to turn it.</span>
+      <button id="coach-ok">Got it</button>
+    </div>
+
+    <div class="dock" id="dock" role="toolbar" aria-label="Paint tools">
+      <button class="tool big" data-tool="turn" aria-pressed="false" title="Turn (B)">
+        <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/></svg>Turn</button>
+      <button class="tool big" data-tool="paint" aria-pressed="true" title="Paint (B)">
+        <svg viewBox="0 0 24 24"><path d="M4 20c2.5 0 4-1.5 4-3.5S9.5 13 11 14.5 10 20 4 20zM10.5 13.5 19 5a1.4 1.4 0 0 1 2 2l-8.5 8.5"/></svg>Paint</button>
+      <span class="sep"></span>
+      <div class="brushes paint-only" id="brushes"></div>
+      <span class="sep"></span>
+      <div class="swatches paint-only" id="swatches"></div>
+      <span class="sep"></span>
+      <label class="size paint-only"><span class="sr">Brush size</span><span class="size-dot"><i id="size-dot"></i></span><input type="range" id="size" min="4" max="120" step="2"></label>
+      <button class="tool paint-only" id="repeat" title="Repeat the stroke around the shape">×1</button>
+      <span class="sep"></span>
+      <button class="tool" id="undo" title="Undo (U)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="sr">Undo</span></button>
+      <button class="tool" id="clear" title="Clear paint"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="sr">Clear paint</span></button>
+    </div>
+
+    <div class="busy" id="busy">Rendering…</div>
+  </main>
+
+  <aside class="panel">
+    <section class="group">
+      <p class="lede">Pick a pattern and it covers the shape. Paint on top, turn it to the angle you like, then save it as a wallpaper.</p>
+    </section>
+
+    <section class="group">
+      <h2>Pattern</h2>
+      <div class="patterns" id="patterns"></div>
+    </section>
+
+    <section class="group">
+      <h2>Seed <span>new variation, same rules</span></h2>
+      <div class="seed">
+        <button class="btn" id="seed-prev" aria-label="Previous seed">←</button>
+        <input id="seed" type="number" min="1" max="999999" inputmode="numeric" aria-label="Seed">
+        <button class="btn" id="seed-next" aria-label="Next seed">→</button>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Dials</h2>
+      <div id="params"></div>
+    </section>
+
+    <section class="group">
+      <h2>Colour</h2>
+      <div class="palettes" id="palettes"></div>
+      <div class="pickers" id="pickers"></div>
+      <p class="label">Pattern ground</p>
+      <div class="seg" id="grounds"></div>
+    </section>
+
+    <section class="group">
+      <h2>Shape</h2>
+      <div class="objects" id="objects"></div>
+      <p class="label">Finish</p>
+      <div class="seg" id="finishes"></div>
+      <p class="label">Backdrop</p>
+      <div class="seg" id="backdrops"></div>
+    </section>
+
+    <section class="group">
+      <h2>Motion</h2>
+      <label class="switch">Pattern moves <input type="checkbox" id="motion"></label>
+      <label class="switch">Shape spins <input type="checkbox" id="spin"></label>
+      <p class="note" id="motion-note"></p>
+    </section>
+
+    <section class="group">
+      <h2>Save</h2>
+      <div class="formats" id="formats"></div>
+      <div class="save-row">
+        <button class="btn primary" id="save">Save wallpaper</button>
+        <button class="btn" id="save-texture">Save texture</button>
+        <button class="btn" id="keep">Keep</button>
+      </div>
+      <p class="note">The dashed frame shows what the wallpaper includes. Texture saves the flat pattern with your paint, 2048 × 1024, and it tiles left to right.</p>
+    </section>
+
+    <section class="group">
+      <h2>Your pieces <span id="piece-count"></span></h2>
+      <div class="pieces" id="pieces"></div>
+      <p class="note" id="pieces-empty">Anything you save or keep lands here, paint included. It stays in this browser.</p>
+    </section>
+
+    <details class="keys">
+      <summary>Keyboard</summary>
+      <dl>
+        <dt>B</dt><dd>Switch between Turn and Paint</dd>
+        <dt>[ ]</dt><dd>Smaller or bigger brush</dd>
+        <dt>U</dt><dd>Undo paint</dd>
+        <dt>← →</dt><dd>Previous or next seed</dd>
+        <dt>1–6</dt><dd>Choose a pattern</dd>
+        <dt>X</dt><dd>Surprise me</dd>
+        <dt>M</dt><dd>Pattern moves on or off</dd>
+        <dt>S</dt><dd>Save wallpaper</dd>
+        <dt>T</dt><dd>Save texture</dd>
+        <dt>K</dt><dd>Keep</dd>
+      </dl>
+    </details>
+
+    <p class="foot">By <a href="/" style="color:inherit">Anupam Dhingra</a>. Made with three.js, WebGL shaders and the canvas API.</p>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+// ─── Helpers ────────────────────────────────────────────────────
+
+const $ = (id) => document.getElementById(id);
+const TAU = Math.PI * 2;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const map = (v, a, b, c, d) => c + ((d - c) * (v - a)) / (b - a);
+const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const decimals = (step) => (String(step).split(".")[1] || "").length;
+const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Seeded 3D Perlin noise, two octaves, returns roughly 0..1.
+function makeNoise(seed) {
+  const r = mulberry32(seed * 7919 + 17);
+  const base = Array.from({ length: 256 }, (_, i) => i);
+  for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [base[i], base[j]] = [base[j], base[i]]; }
+  const P = new Uint8Array(512);
+  for (let i = 0; i < 512; i++) P[i] = base[i & 255];
+  const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+  const lerp = (a, b, t) => a + t * (b - a);
+  const grad = (h, x, y, z) => {
+    h &= 15;
+    const u = h < 8 ? x : y;
+    const v = h < 4 ? y : h === 12 || h === 14 ? x : z;
+    return ((h & 1) ? -u : u) + ((h & 2) ? -v : v);
+  };
+  function n(x, y, z) {
+    let X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
+    x -= X; y -= Y; z -= Z; X &= 255; Y &= 255; Z &= 255;
+    const u = fade(x), v = fade(y), w = fade(z);
+    const A = P[X] + Y, AA = P[A] + Z, AB = P[A + 1] + Z;
+    const B = P[X + 1] + Y, BA = P[B] + Z, BB = P[B + 1] + Z;
+    return lerp(
+      lerp(lerp(grad(P[AA], x, y, z), grad(P[BA], x - 1, y, z), u),
+           lerp(grad(P[AB], x, y - 1, z), grad(P[BB], x - 1, y - 1, z), u), v),
+      lerp(lerp(grad(P[AA + 1], x, y, z - 1), grad(P[BA + 1], x - 1, y, z - 1), u),
+           lerp(grad(P[AB + 1], x, y - 1, z - 1), grad(P[BB + 1], x - 1, y - 1, z - 1), u), v), w);
+  }
+  return (x, y, z = 0) => 0.5 + 0.5 * (n(x, y, z) * 0.7 + n(x * 2.03 + 31.7, y * 2.03, z * 2.03) * 0.3);
+}
+
+// ─── Definitions ────────────────────────────────────────────────
+
+const TW = 2048, TH = 1024;          // texture size, 2:1 so it wraps a sphere
+const U = TW / 900;                   // pattern units were tuned on a 900px canvas
+
+const PALETTES = {
+  studio: ["#e07a5f", "#3d5a80", "#81b29a", "#f2cc8f"],
+  warm: ["#e07a5f", "#f4a261", "#e9c46a", "#d4a373"],
+  cool: ["#3d5a80", "#98c1d9", "#6096ba", "#274c77"],
+  neon: ["#ff3cac", "#ffd23f", "#3bceac", "#5b5bff"],
+  vibrant: ["#e63946", "#457b9d", "#2a9d8f", "#f77f00"],
+  pastel: ["#ffcdb2", "#b5838d", "#cdb4db", "#a2d2ff"],
+  earth: ["#8c5a3c", "#c49a6c", "#556b2f", "#2f3e46"],
+  mono: ["#2d3436", "#636e72", "#b2bec3", "#dfe6e9"],
+};
+const GROUNDS = { paper: [246, 243, 236], ink: [16, 16, 18] };
+
+// Every pattern tiles left to right, so there is no seam where the
+// texture meets itself around a sphere, donut or capsule.
+// params: [default, min, max, step, label]
+const PATTERNS = {
+  flow: {
+    name: "Flow", moves: true,
+    params: { density: [2000, 500, 6000, 100, "Particles"], scale: [3, 1, 10, 0.5, "Scale"], turbulence: [4, 1, 8, 1, "Turbulence"] },
+    init(c) {
+      fillGround(c);
+      const pts = [];
+      for (let i = 0; i < c.p.density; i++) pts.push({ x: c.rand() * c.W, y: c.rand() * c.H, k: Math.floor(c.rand() * 4) });
+      c.state.pts = pts;
+      const iterations = c.live ? 120 : 200;
+      for (let it = 0; it < iterations; it++) flowStep(c, it * 0.001, 40 / 255);
+    },
+    step(c) {
+      c.ctx.fillStyle = rgba(c.ground, 0.012);
+      c.ctx.fillRect(0, 0, c.W, c.H);
+      flowStep(c, c.t, 34 / 255);
+    },
+  },
+  waves: {
+    name: "Waves", moves: true,
+    params: { lines: [30, 10, 60, 2, "Lines"], amplitude: [40, 10, 100, 5, "Amplitude"], frequency: [3, 1, 8, 1, "Frequency"] },
+    init(c) { drawWaves(c, 0); },
+    step(c) { drawWaves(c, c.t * 2); },
+  },
+  mandala: {
+    name: "Mandala", moves: true,
+    params: { repeats: [2, 1, 4, 1, "Repeats"], layers: [6, 3, 12, 1, "Layers"], sides: [6, 3, 12, 1, "Sides"] },
+    init(c) { drawMandala(c, 0); },
+    step(c) { drawMandala(c, c.t * 0.6); },
+  },
+  bubbles: {
+    name: "Bubbles", moves: false,
+    params: { count: [60, 10, 200, 10, "Bubbles"], size: [100, 40, 220, 10, "Largest"], overlap: [0.3, 0, 1, 0.1, "Overlap"] },
+    init(c) {
+      fillGround(c);
+      const { W, H, p, rand, ctx } = c;
+      const maxR = p.size * U, minR = maxR * 0.2;
+      const list = [];
+      for (let tries = 0; tries < p.count * 30 && list.length < p.count; tries++) {
+        const x = rand() * W;
+        const y = maxR * 0.5 + rand() * Math.max(1, H - maxR);
+        const r = minR + rand() * (maxR - minR);
+        const fits = list.every((o) => {
+          let dx = Math.abs(x - o.x); dx = Math.min(dx, W - dx);
+          return Math.hypot(dx, y - o.y) >= (r + o.r) * (1 - p.overlap);
+        });
+        if (fits) list.push({ x, y, r });
+      }
+      list.sort((a, b) => b.r - a.r);
+      list.forEach((b, i) => {
+        const k = c.cols[i % 4];
+        for (const off of wrapOffsets(b.x, b.r * 1.1, W)) {
+          const x = b.x + off;
+          dot(ctx, x, b.y, b.r * 1.1, rgba(k, 40 / 255));
+          dot(ctx, x, b.y, b.r, rgba(k, 180 / 255));
+          dot(ctx, x - b.r * 0.2, b.y - b.r * 0.2, b.r * 0.3, "rgba(255,255,255,0.2)");
+        }
+      });
+    },
+  },
+  network: {
+    name: "Network", moves: true,
+    params: { points: [90, 20, 220, 10, "Points"], reach: [120, 50, 220, 10, "Reach"], size: [4, 2, 10, 1, "Point size"] },
+    init(c) {
+      const nodes = [];
+      for (let i = 0; i < c.p.points; i++) {
+        nodes.push({ x: c.rand() * c.W, y: c.rand() * c.H, vx: (c.rand() - 0.5) * U * 0.8, vy: (c.rand() - 0.5) * U * 0.8, k: Math.floor(c.rand() * 4) });
+      }
+      c.state.nodes = nodes;
+      drawNetwork(c);
+    },
+    step(c) {
+      for (const n of c.state.nodes) {
+        n.x = (n.x + n.vx + c.W) % c.W;
+        n.y += n.vy;
+        if (n.y < 0 || n.y > c.H) n.vy *= -1;
+      }
+      drawNetwork(c);
+    },
+  },
+  truchet: {
+    name: "Truchet", moves: true,
+    params: { tiles: [16, 6, 48, 2, "Tiles across"], weight: [0.18, 0.05, 0.45, 0.01, "Line weight"], fill: [0.5, 0, 1, 0.1, "Colour fill"] },
+    init(c) {
+      const cols = Math.round(c.p.tiles), s = c.W / cols, rows = Math.ceil(c.H / s);
+      const tiles = [];
+      for (let i = 0; i < cols * rows; i++) tiles.push({ o: c.rand() < 0.5 ? 0 : 1, k: Math.floor(c.rand() * 4), f: c.rand() < c.p.fill });
+      c.state = { tiles, cols, rows, s, frame: 0 };
+      drawTruchet(c);
+    },
+    step(c) {
+      if (++c.state.frame % 5) return false;
+      const t = c.state.tiles[Math.floor(c.rand() * c.state.tiles.length)];
+      t.o ^= 1;
+      drawTruchet(c);
+    },
+  },
+};
+const PATTERN_KEYS = Object.keys(PATTERNS);
+
+function fillGround(c) {
+  c.ctx.fillStyle = `rgb(${c.ground})`;
+  c.ctx.fillRect(0, 0, c.W, c.H);
+}
+function wrapOffsets(x, r, W) {
+  const out = [0];
+  if (x - r < 0) out.push(W);
+  if (x + r > W) out.push(-W);
+  return out;
+}
+function dot(ctx, x, y, r, fill) {
+  ctx.fillStyle = fill;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+}
+
+function flowStep(c, z, alpha) {
+  const { ctx, W, H, p } = c;
+  const k = (p.scale * 0.001) / U, turn = TAU * p.turbulence, sp = 2 * U;
+  const paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+  for (const pt of c.state.pts) {
+    const a = c.cyl(pt.x, pt.y, k, z) * turn;
+    let nx = pt.x + Math.cos(a) * sp;
+    const ny = pt.y + Math.sin(a) * sp;
+    if (ny < 0 || ny > H) { pt.x = c.rand() * W; pt.y = c.rand() * H; continue; }
+    let wrapped = false;
+    if (nx < 0) { nx += W; wrapped = true; } else if (nx >= W) { nx -= W; wrapped = true; }
+    if (!wrapped) { paths[pt.k].moveTo(pt.x, pt.y); paths[pt.k].lineTo(nx, ny); }
+    pt.x = nx; pt.y = ny;
+  }
+  ctx.save();
+  ctx.lineWidth = U * 0.9;
+  for (let i = 0; i < 4; i++) { ctx.strokeStyle = rgba(c.cols[i], alpha); ctx.stroke(paths[i]); }
+  ctx.restore();
+}
+
+function drawWaves(c, off) {
+  fillGround(c);
+  const { ctx, W, H, p } = c;
+  const n = p.lines, spacing = H / (n + 1), amp = p.amplitude * U;
+  const R = (W * 0.005) / U / TAU;
+  ctx.save();
+  ctx.lineWidth = 1.8 * U;
+  ctx.lineJoin = "round";
+  for (let i = 0; i < n; i++) {
+    ctx.strokeStyle = rgba(c.cols[i % 4], map(i, 0, n, 200, 80) / 255);
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 8) {
+      const th = (x / W) * TAU;
+      const y = spacing * (i + 1) +
+        Math.sin(th * p.frequency + i * 0.5 + off) * amp +
+        (c.noise(R * Math.cos(th), R * Math.sin(th) + off * 0.3, i * 0.3) - 0.5) * amp;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawMandala(c, spin) {
+  fillGround(c);
+  const { ctx, W, H, p } = c;
+  const reps = Math.round(p.repeats), cw = W / reps;
+  const maxR = Math.min(cw, H) * 0.46, L = p.layers;
+  ctx.save();
+  ctx.lineWidth = 1.6 * U;
+  ctx.lineJoin = "round";
+  for (let j = 0; j < reps; j++) {
+    ctx.save();
+    ctx.translate(cw * (j + 0.5), H / 2);
+    for (let layer = 0; layer < L; layer++) {
+      const radius = map(layer, 0, L - 1, maxR * 0.12, maxR * 0.92);
+      ctx.strokeStyle = rgba(c.cols[layer % 4], map(layer, 0, L, 255, 110) / 255);
+      ctx.save();
+      ctx.rotate((layer * 15 * Math.PI) / 180 + spin * (layer % 2 ? 1 : -1) * (0.5 + layer * 0.08));
+      for (let comp = 0; comp < 3; comp++) {
+        const inner = radius * (1 - comp * 0.15);
+        ctx.beginPath();
+        for (let i = 0; i <= p.sides; i++) {
+          const a = (i / p.sides) * TAU;
+          const r = inner + c.noise(layer, comp, i * 0.5) * 30 * U;
+          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawNetwork(c) {
+  fillGround(c);
+  const { ctx, W, p } = c;
+  const nodes = c.state.nodes, reach = p.reach * U;
+  ctx.save();
+  ctx.lineWidth = U * 0.9;
+  for (let i = 0; i < nodes.length; i++) {
+    const a = nodes[i];
+    for (let j = i + 1; j < nodes.length; j++) {
+      const b = nodes[j];
+      let dx = b.x - a.x;
+      if (dx > W / 2) dx -= W; else if (dx < -W / 2) dx += W;
+      const dy = b.y - a.y;
+      const d = Math.hypot(dx, dy);
+      if (d >= reach) continue;
+      ctx.strokeStyle = rgba(c.cols[a.k], map(d, 0, reach, 150, 0) / 255);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + dx, a.y + dy);
+      const end = a.x + dx;
+      if (end < 0 || end > W) { const o = end < 0 ? W : -W; ctx.moveTo(a.x + o, a.y); ctx.lineTo(end + o, a.y + dy); }
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+  for (const n of nodes) {
+    for (const off of wrapOffsets(n.x, p.size * U, W)) dot(ctx, n.x + off, n.y, p.size * U, rgba(c.cols[n.k], 1));
+  }
+}
+
+function drawTruchet(c) {
+  fillGround(c);
+  const { ctx } = c;
+  const { tiles, cols, rows, s } = c.state;
+  ctx.save();
+  ctx.lineWidth = c.p.weight * s;
+  ctx.lineCap = "butt";
+  for (let r = 0; r < rows; r++) {
+    for (let q = 0; q < cols; q++) {
+      const t = tiles[r * cols + q], x = q * s, y = r * s, h = s / 2;
+      const col = c.cols[t.k];
+      if (t.f) {
+        ctx.fillStyle = rgba(col, 0.16);
+        ctx.fillRect(x, y, s, s);
+      }
+      ctx.strokeStyle = rgba(col, 1);
+      ctx.beginPath();
+      if (t.o === 0) {
+        ctx.arc(x, y, h, 0, Math.PI / 2);
+        ctx.moveTo(x + s - h, y + s);
+        ctx.arc(x + s, y + s, h, Math.PI, Math.PI * 1.5);
+      } else {
+        ctx.arc(x + s, y, h, Math.PI / 2, Math.PI);
+        ctx.moveTo(x + h, y + s);
+        ctx.arc(x, y + s, h, Math.PI * 1.5, TAU);
+      }
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+const OBJECTS = {
+  sphere: { name: "Sphere", repeat: [1, 1], make: () => new THREE.SphereGeometry(1.35, 160, 80),
+    glyph: '<circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3.2"/>' },
+  donut: { name: "Donut", repeat: [1, 1], make: () => new THREE.TorusGeometry(1.05, 0.5, 96, 200),
+    glyph: '<ellipse cx="12" cy="12" rx="9" ry="6.5"/><ellipse cx="12" cy="11.5" rx="3.6" ry="2"/>' },
+  knot: { name: "Knot", repeat: [5, 1], make: () => new THREE.TorusKnotGeometry(0.9, 0.3, 480, 56),
+    glyph: '<path d="M8 6c4-3 10 0 9 5s-8 8-11 4 3-9 7-7 3 8-1 9"/>' },
+  cube: { name: "Cube", repeat: [0.5, 1], make: () => new RoundedBoxGeometry(1.9, 1.9, 1.9, 8, 0.2),
+    glyph: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>' },
+  capsule: { name: "Capsule", repeat: [1, 1], make: () => new THREE.CapsuleGeometry(0.78, 1.3, 24, 96),
+    glyph: '<rect x="7" y="3" width="10" height="18" rx="5"/>' },
+  poster: { name: "Poster", repeat: [1, 1], make: () => new THREE.PlaneGeometry(3.4, 1.7),
+    glyph: '<rect x="3" y="7" width="18" height="10" rx="1"/>' },
+};
+const FINISHES = { matte: "Matte", gloss: "Gloss", metal: "Metal", glow: "Glow" };
+const BACKDROPS = { dark: "Dark", light: "Light", tint: "Tint" };
+const BRUSHES = {
+  pen: { name: "Pen", glyph: '<path d="M4 20 15 9l2 2L6 22H4zM15 9l3-3 2 2-3 3"/>' },
+  spray: { name: "Spray", glyph: '<circle cx="6" cy="6" r=".8"/><circle cx="11" cy="4" r=".8"/><circle cx="9" cy="9" r=".8"/><circle cx="14" cy="8" r=".8"/><circle cx="5" cy="12" r=".8"/><path d="M14 13h5v8h-5zM15.5 13v-2h2v2"/>' },
+  neon: { name: "Neon", glyph: '<path d="M3 17c3-8 6 4 9-4s6 2 9-4"/><path d="M3 17c3-8 6 4 9-4s6 2 9-4" stroke-width="5" opacity=".25"/>' },
+  erase: { name: "Erase", glyph: '<path d="m8 20-4-4 10-10 6 6-8 8zM12 20h8M9 11l6 6"/>' },
+};
+
+// Wallpaper sizes. "This screen" uses the visitor's own display.
+function screenSize() {
+  const d = window.devicePixelRatio || 1;
+  const w = Math.round(screen.width * d), h = Math.round(screen.height * d);
+  const k = Math.min(1, 5120 / Math.max(w, h));
+  return [Math.round(w * k), Math.round(h * k)];
+}
+const FORMATS = {
+  screen: { name: "This screen", size: screenSize },
+  desktop: { name: "4K desktop", size: () => [3840, 2160] },
+  phone: { name: "Phone", size: () => [1290, 2796] },
+  square: { name: "Square", size: () => [2048, 2048] },
+};
+
+// ─── State ──────────────────────────────────────────────────────
+
+function defaultParams() {
+  const out = {};
+  for (const k of PATTERN_KEYS) {
+    out[k] = {};
+    for (const [n, d] of Object.entries(PATTERNS[k].params)) out[k][n] = d[0];
+  }
+  return out;
+}
+const LOOK_DEFAULTS = {
+  pattern: "flow", seed: 42, colors: [...PALETTES.studio], ground: "paper",
+  object: "sphere", finish: "gloss", backdrop: "dark", motion: true, spin: true,
+};
+const S = {
+  ...structuredClone(LOOK_DEFAULTS),
+  params: defaultParams(),
+  format: "screen",
+  tool: "paint", brush: "pen", brushColor: 0, size: 24, repeat: 1,
+};
+
+function paletteName() {
+  const key = S.colors.join(",").toLowerCase();
+  return Object.keys(PALETTES).find((n) => PALETTES[n].join(",") === key) || null;
+}
+
+function toHash() {
+  const q = new URLSearchParams();
+  q.set("p", S.pattern);
+  q.set("s", S.seed);
+  const pal = paletteName();
+  if (!pal) q.set("c", S.colors.map((c) => c.slice(1)).join("-"));
+  else if (pal !== "studio") q.set("pal", pal);
+  if (S.ground !== "paper") q.set("g", S.ground);
+  if (S.object !== "sphere") q.set("o", S.object);
+  if (S.finish !== "gloss") q.set("f", S.finish);
+  if (S.backdrop !== "dark") q.set("b", S.backdrop);
+  if (!S.motion) q.set("m", "0");
+  if (!S.spin) q.set("spin", "0");
+  for (const [k, d] of Object.entries(PATTERNS[S.pattern].params)) {
+    if (S.params[S.pattern][k] !== d[0]) q.set(k, S.params[S.pattern][k]);
+  }
+  return "#" + q.toString();
+}
+
+function applyHash(hash) {
+  const q = new URLSearchParams(hash.replace(/^#/, ""));
+  if (!q.has("p")) return false;
+  Object.assign(S, structuredClone(LOOK_DEFAULTS));
+  S.params = defaultParams();
+  if (PATTERNS[q.get("p")]) S.pattern = q.get("p");
+  const s = parseInt(q.get("s"), 10);
+  if (s >= 1) S.seed = Math.min(s, 999999);
+  if (PALETTES[q.get("pal")]) S.colors = [...PALETTES[q.get("pal")]];
+  const c = (q.get("c") || "").split("-");
+  if (c.length === 4 && c.every((x) => /^[0-9a-f]{6}$/i.test(x))) S.colors = c.map((x) => "#" + x.toLowerCase());
+  if (GROUNDS[q.get("g")]) S.ground = q.get("g");
+  if (OBJECTS[q.get("o")]) S.object = q.get("o");
+  if (FINISHES[q.get("f")]) S.finish = q.get("f");
+  if (BACKDROPS[q.get("b")]) S.backdrop = q.get("b");
+  if (q.get("m") === "0") S.motion = false;
+  if (q.get("spin") === "0") S.spin = false;
+  for (const [k, d] of Object.entries(PATTERNS[S.pattern].params)) {
+    const v = parseFloat(q.get(k));
+    if (!Number.isNaN(v)) S.params[S.pattern][k] = clamp(v, d[1], d[2]);
+  }
+  return true;
+}
+
+// ─── Canvases: pattern + paint = texture ────────────────────────
+
+function makeCanvas(w, h) {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  return c;
+}
+const patCanvas = makeCanvas(TW, TH), patCtx = patCanvas.getContext("2d");
+const paintCanvas = makeCanvas(TW, TH), paintCtx = paintCanvas.getContext("2d");
+const texCanvas = makeCanvas(TW, TH), texCtx = texCanvas.getContext("2d");
+
+function makeContext(ctx, key, seed, live) {
+  const noise = makeNoise(seed);
+  return {
+    ctx, W: TW, H: TH, live, t: 0, state: {},
+    rand: mulberry32(seed),
+    noise,
+    // Noise sampled on a cylinder, so x = 0 and x = W meet without a seam.
+    cyl(x, y, k, z) {
+      const th = (x / TW) * TAU, R = (TW * k) / TAU;
+      return noise(R * Math.cos(th), R * Math.sin(th) + z, y * k);
+    },
+    p: { ...S.params[key] },
+    cols: S.colors.map(hexRgb),
+    ground: GROUNDS[S.ground],
+  };
+}
+
+let mainC = null;
+let texture = null;
+let texDirty = true, flatDirty = true, paintUsed = false;
+
+function rebuildPattern() {
+  const def = PATTERNS[S.pattern];
+  mainC = makeContext(patCtx, S.pattern, S.seed, S.motion && def.moves);
+  def.init(mainC);
+  texDirty = true;
+}
+
+function compose() {
+  texCtx.drawImage(patCanvas, 0, 0);
+  texCtx.drawImage(paintCanvas, 0, 0);
+  if (texture) texture.needsUpdate = true;
+  texDirty = false;
+  flatDirty = true;
+}
+
+// ─── Painting ───────────────────────────────────────────────────
+
+const undoStack = [];
+function pushUndo() {
+  const snap = makeCanvas(TW, TH);
+  snap.getContext("2d").drawImage(paintCanvas, 0, 0);
+  undoStack.push(snap);
+  if (undoStack.length > 8) undoStack.shift();
+}
+function undo() {
+  const snap = undoStack.pop();
+  if (!snap) return toast("Nothing to undo");
+  paintCtx.clearRect(0, 0, TW, TH);
+  paintCtx.drawImage(snap, 0, 0);
+  texDirty = true;
+}
+function clearPaint() {
+  pushUndo();
+  paintCtx.clearRect(0, 0, TW, TH);
+  paintUsed = false;
+  texDirty = true;
+}
+
+function brushColor() {
+  if (S.brushColor === 4) return [255, 255, 255];
+  if (S.brushColor === 5) return [12, 12, 12];
+  return hexRgb(S.colors[S.brushColor]);
+}
+
+let prev = null;
+function paintAt(u, v) {
+  const x = u * TW, y = (1 - v) * TH;
+  let x0 = x, y0 = y;
+  if (prev) {
+    x0 = prev.x; y0 = prev.y;
+    if (x - x0 > TW / 2) x0 += TW; else if (x0 - x > TW / 2) x0 -= TW;
+    if (Math.hypot(x - x0, y - y0) > TW * 0.2) { x0 = x; y0 = y; }
+  }
+  stroke(x0, y0, x, y);
+  prev = { x, y };
+  paintUsed = true;
+  texDirty = true;
+}
+
+function stroke(x0, y0, x1, y1) {
+  const ctx = paintCtx, size = S.size, col = brushColor();
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  if (S.brush === "erase") ctx.globalCompositeOperation = "destination-out";
+  if (S.brush === "neon") {
+    ctx.globalCompositeOperation = "lighter";
+    ctx.shadowBlur = size * 1.1;
+    ctx.shadowColor = rgba(col, 1);
+  }
+  const reps = S.repeat;
+  for (let j = 0; j < reps; j++) {
+    for (const wrap of [-TW, 0, TW]) {
+      const dx = wrap + (j * TW) / reps;
+      const ax = x0 + dx, bx = x1 + dx;
+      if (Math.max(ax, bx) < -size * 2 || Math.min(ax, bx) > TW + size * 2) continue;
+      if (S.brush === "spray") {
+        const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, y1 - y0) / (size * 0.3)));
+        ctx.fillStyle = rgba(col, 0.85);
+        for (let s = 0; s <= steps; s++) {
+          const cx = ax + ((bx - ax) * s) / steps, cy = y0 + ((y1 - y0) * s) / steps;
+          for (let n = 0; n < 14; n++) {
+            const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * size;
+            const d = 1 + Math.random() * 2.2;
+            ctx.fillRect(cx + Math.cos(a) * r, cy + Math.sin(a) * r, d, d);
+          }
+        }
+      } else {
+        ctx.strokeStyle = S.brush === "neon" ? rgba(mix(col, [255, 255, 255], 0.55), 1) : rgba(col, 1);
+        ctx.lineWidth = S.brush === "neon" ? size * 0.35 : S.brush === "erase" ? size * 1.4 : size;
+        ctx.beginPath();
+        ctx.moveTo(ax, y0);
+        ctx.lineTo(bx + (ax === bx && y0 === y1 ? 0.01 : 0), y1);
+        ctx.stroke();
+        if (S.brush === "neon") ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+// ─── Three.js ───────────────────────────────────────────────────
+
+const stage = $("stage");
+const glCanvas = $("gl");
+let renderer = null, scene, camera, controls, mesh, raycaster;
+let composer, bloom, backdrop, dust, root;
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clock = { t: 0, last: performance.now() };
+// Shared by every finish: time, wobble amount and four ripple sources.
+const GU = {
+  uTime: { value: 0 },
+  uWobble: { value: 1 },
+  uRadial: { value: 0 },
+  uRip: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 0, -99)) },
+};
+let ripNext = 0, ripLast = 0;
+let materials = {};
+const geometries = {};
+
+try {
+  renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true });
+} catch (err) {
+  renderer = null;
+}
+
+if (renderer) {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1;
+
+  scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.9;
+
+  camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+  camera.position.set(0, 0.8, 9);
+
+  const key = new THREE.DirectionalLight(0xffffff, 1.1);
+  key.position.set(3, 4, 5);
+  scene.add(key);
+
+  texture = new THREE.CanvasTexture(texCanvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+  materials = {
+    matte: new THREE.MeshStandardMaterial({ map: texture, roughness: 0.9, metalness: 0 }),
+    gloss: new THREE.MeshPhysicalMaterial({ map: texture, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.06 }),
+    metal: new THREE.MeshStandardMaterial({ map: texture, roughness: 0.28, metalness: 0.85 }),
+    glow: new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }),
+  };
+  for (const m of Object.values(materials)) {
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, GU);
+      sh.vertexShader = sh.vertexShader
+        .replace("#include <common>", `#include <common>
+uniform float uTime; uniform float uWobble; uniform float uRadial; uniform vec4 uRip[4];`)
+        .replace("#include <begin_vertex>", `#include <begin_vertex>
+{
+  float off = uWobble * 0.009 * sin(dot(position, vec3(2.1, 1.7, 1.9)) + uTime * 1.3)
+            + uWobble * 0.005 * sin(dot(position, vec3(-3.1, 3.3, 1.2)) - uTime * 1.9);
+  for (int i = 0; i < 4; i++) {
+    float age = uTime - uRip[i].w;
+    float d = distance(position, uRip[i].xyz);
+    float front = age * 2.6;
+    off += 0.075 * exp(-age * 2.4) * exp(-abs(d - front) * 5.0) * sin(d * 16.0 - age * 14.0);
+  }
+  transformed += normalize(mix(normal, position, uRadial)) * off;
+}`);
+    };
+  }
+
+  mesh = new THREE.Mesh(new THREE.BufferGeometry(), materials.gloss);
+  root = new THREE.Group();
+  root.add(mesh);
+  scene.add(root);
+
+  // Living backdrop: a full-view quad that paints domain-warped noise in the
+  // palette colours. uCrop lets a saved wallpaper show the same slice.
+  backdrop = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    depthTest: false, depthWrite: false, toneMapped: false,
+    uniforms: {
+      uTime: GU.uTime,
+      uCrop: { value: new THREE.Vector4(0, 0, 1, 1) },
+      uAspect: { value: 1 },
+      uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+      uBase: { value: new THREE.Color() },
+      uEdge: { value: new THREE.Color() },
+      uC: { value: [0, 1, 2, 3].map(() => new THREE.Color()) },
+      uMix: { value: 0.5 },
+    },
+    vertexShader: `varying vec2 vUv;
+void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.9999, 1.0); }`,
+    fragmentShader: `varying vec2 vUv;
+uniform float uTime, uAspect, uMix;
+uniform vec4 uCrop; uniform vec2 uMouse;
+uniform vec3 uBase, uEdge, uC[4];
+float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * n(p); p = p * 2.03 + 17.0; a *= 0.5; } return s; }
+void main() {
+  vec2 uv = uCrop.xy + vUv * uCrop.zw;
+  vec2 p = (uv - 0.5) * vec2(uAspect, 1.0);
+  float t = uTime * 0.045;
+  p += (uMouse - 0.5) * 0.06;
+  vec2 q = vec2(fbm(p * 1.6 + t), fbm(p * 1.6 - t + 4.0));
+  vec2 r = vec2(fbm(p * 1.4 + 2.2 * q + vec2(1.7, 9.2) + t * 1.3), fbm(p * 1.4 + 2.2 * q + vec2(8.3, 2.8) - t));
+  float f = fbm(p * 1.2 + 2.6 * r);
+  vec3 tint = mix(uC[0], uC[1], smoothstep(0.2, 0.8, q.x));
+  tint = mix(tint, uC[2], smoothstep(0.3, 0.9, r.y));
+  tint = mix(tint, uC[3], smoothstep(0.55, 1.0, f) * 0.8);
+  float v = smoothstep(1.25, 0.15, length(p * vec2(0.8, 1.05)));
+  vec3 col = mix(uEdge, uBase, v);
+  col = mix(col, tint, uMix * smoothstep(0.25, 0.95, f) * (0.35 + 0.65 * v));
+  col += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) * 0.01;
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+}`,
+  }));
+  backdrop.frustumCulled = false;
+  backdrop.renderOrder = -10;
+  scene.add(backdrop);
+
+  // Drifting specks around the shape, coloured from the palette.
+  {
+    const N = 700, pos = new Float32Array(N * 3), seed = new Float32Array(N * 4);
+    const R = mulberry32(7);
+    for (let i = 0; i < N; i++) {
+      const r = 2.1 + Math.pow(R(), 0.7) * 4.2, th = R() * Math.PI * 2, ph = Math.acos(2 * R() - 1);
+      pos.set([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) * 0.7, r * Math.sin(ph) * Math.sin(th)], i * 3);
+      seed.set([R(), R(), Math.floor(R() * 4), R()], i * 4);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("seed", new THREE.BufferAttribute(seed, 4));
+    dust = new THREE.Points(g, new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uTime: GU.uTime, uScale: { value: 1 }, uC: { value: [0, 1, 2, 3].map(() => new THREE.Color()) }, uAlpha: { value: 0.8 } },
+      vertexShader: `attribute vec4 seed; uniform float uTime, uScale; uniform vec3 uC[4];
+varying vec3 vCol; varying float vTw;
+void main() {
+  vec3 p = position;
+  float a = uTime * (0.03 + seed.x * 0.05);
+  p.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * p.xz;
+  p.y += sin(uTime * 0.6 + seed.y * 6.283) * 0.18;
+  int k = int(seed.z);
+  vCol = k == 0 ? uC[0] : k == 1 ? uC[1] : k == 2 ? uC[2] : uC[3];
+  vTw = 0.55 + 0.45 * sin(uTime * (1.0 + seed.w * 2.0) + seed.y * 40.0);
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_PointSize = (2.0 + seed.w * 5.0) * uScale * (6.0 / -mv.z);
+  gl_Position = projectionMatrix * mv;
+}`,
+      fragmentShader: `uniform float uAlpha; varying vec3 vCol; varying float vTw;
+void main() {
+  float d = length(gl_PointCoord - 0.5);
+  float a = smoothstep(0.5, 0.0, d);
+  gl_FragColor = vec4(vCol * (1.0 + 1.5 * a * a), a * a * vTw * uAlpha);
+  #include <colorspace_fragment>
+}`,
+    }));
+    dust.frustumCulled = false;
+    scene.add(dust);
+  }
+
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.35, 0.55, 0.82);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  raycaster = new THREE.Raycaster();
+
+  // The paint handler is added before the orbit controls, so it can
+  // switch them off before they see a drag that starts on the shape.
+  glCanvas.addEventListener("pointerdown", onGlDown);
+  glCanvas.addEventListener("pointermove", onGlMove);
+  glCanvas.addEventListener("pointerup", onGlUp);
+  glCanvas.addEventListener("pointercancel", onGlUp);
+
+  controls = new OrbitControls(camera, glCanvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.enablePan = false;
+  controls.minDistance = 3.5;
+  controls.maxDistance = 20;
+  controls.autoRotateSpeed = 1.1;
+  controls.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
+  controls.addEventListener("start", () => glCanvas.classList.add("turning"));
+  controls.addEventListener("end", () => glCanvas.classList.remove("turning"));
+} else {
+  document.body.classList.add("no-webgl");
+}
+
+let shownObject = null, pop = { from: 1, t0: -1 };
+function setObject() {
+  if (!renderer) return;
+  if (shownObject !== S.object) {
+    if (shownObject !== null && !REDUCED) { pop = { from: 0.55, t0: clock.t }; burst(); }
+    shownObject = S.object;
+  }
+  const o = OBJECTS[S.object];
+  geometries[S.object] ||= o.make();
+  mesh.geometry = geometries[S.object];
+  texture.repeat.set(o.repeat[0], o.repeat[1]);
+  GU.uRadial.value = S.object === "cube" ? 1 : 0;
+  const side = S.object === "poster" ? THREE.DoubleSide : THREE.FrontSide;
+  for (const m of Object.values(materials)) {
+    if (m.side !== side) { m.side = side; m.needsUpdate = true; }
+  }
+}
+
+function setFinish() {
+  if (renderer) { mesh.material = materials[S.finish]; tuneBloom(); }
+}
+
+function tuneBloom() {
+  if (!bloom) return;
+  const light = S.backdrop === "light";
+  const glow = S.finish === "glow", paper = S.ground !== "ink";
+  bloom.strength = light ? 0.05 : glow ? (paper ? 0.22 : 0.7) : 0.22;
+  bloom.threshold = light ? 0.95 : glow ? (paper ? 0.97 : 0.35) : 0.86;
+  bloom.radius = glow ? 0.65 : 0.45;
+}
+
+// A ripple that spreads over the surface from a point in the shape's own space.
+function ripple(local) {
+  const now = clock.t;
+  if (now - ripLast < 0.11) return;
+  ripLast = now;
+  GU.uRip.value[ripNext].set(local.x, local.y, local.z, now);
+  ripNext = (ripNext + 1) % 4;
+}
+function burst() {
+  const R = mulberry32((clock.t * 1000) | 0);
+  for (let i = 0; i < 4; i++) {
+    const v = new THREE.Vector3(R() - 0.5, R() - 0.5, R() - 0.5).normalize().multiplyScalar(1.2);
+    GU.uRip.value[i].set(v.x, v.y, v.z, clock.t - i * 0.06);
+  }
+}
+
+function setBackdrop() {
+  stage.classList.toggle("on-light", S.backdrop === "light" && !!renderer);
+  if (!renderer) return;
+  const u = backdrop.material.uniforms;
+  S.colors.forEach((c, i) => { u.uC.value[i].set(c); dust.material.uniforms.uC.value[i].set(c); });
+  if (S.backdrop === "light") { u.uBase.value.set("#f7f5f0"); u.uEdge.value.set("#cfc9bf"); u.uMix.value = 0.32; }
+  else if (S.backdrop === "tint") {
+    const t = new THREE.Color(S.colors[1]);
+    u.uBase.value.copy(t).lerp(new THREE.Color(0), 0.94); u.uEdge.value.copy(t).lerp(new THREE.Color(0), 0.995); u.uMix.value = 0.22;
+  } else { u.uBase.value.set("#222222"); u.uEdge.value.set("#050505"); u.uMix.value = 0.42; }
+  const light = S.backdrop === "light";
+  dust.material.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+  dust.material.uniforms.uAlpha.value = light ? 0.55 : 0.8;
+  dust.material.needsUpdate = true;
+  tuneBloom();
+}
+
+function pickUV(e) {
+  const r = glCanvas.getBoundingClientRect();
+  const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const hit = raycaster.intersectObject(mesh, false)[0];
+  if (!hit || !hit.uv) return null;
+  const [rx, ry] = OBJECTS[S.object].repeat;
+  const frac = (v) => v - Math.floor(v);
+  return { u: frac(hit.uv.x * rx), v: frac(hit.uv.y * ry), p: hit.point };
+}
+
+let painting = false, spinWas = false;
+const mouseTarget = new THREE.Vector2(0.5, 0.5);
+function onGlDown(e) {
+  if (S.tool !== "paint" || e.button !== 0) return;
+  const hit = pickUV(e);
+  if (!hit) return;
+  controls.enabled = false;
+  spinWas = controls.autoRotate;
+  controls.autoRotate = false;
+  painting = true;
+  glCanvas.setPointerCapture(e.pointerId);
+  pushUndo();
+  prev = null;
+  paintAt(hit.u, hit.v);
+  ripLast = -1;
+  ripple(mesh.worldToLocal(hit.p.clone()));
+  dismissCoach();
+}
+function onGlMove(e) {
+  if (backdrop) {
+    const r = glCanvas.getBoundingClientRect();
+    mouseTarget.set((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height);
+  }
+  if (painting) {
+    const hit = pickUV(e);
+    if (hit) { paintAt(hit.u, hit.v); ripple(mesh.worldToLocal(hit.p.clone())); } else prev = null;
+  } else if (S.tool === "paint" && e.pointerType === "mouse" && !e.buttons) {
+    glCanvas.classList.toggle("over", !!pickUV(e));
+  }
+}
+function onGlUp() {
+  if (!painting) return;
+  painting = false;
+  prev = null;
+  controls.enabled = true;
+  controls.autoRotate = spinWas;
+}
+
+// ─── Flat preview (also paintable) ──────────────────────────────
+
+const flatCanvas = $("flat-canvas");
+const flatCtx = flatCanvas.getContext("2d");
+let flatDown = false;
+function sizeFlat() {
+  const w = flatCanvas.clientWidth || 216;
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  flatCanvas.width = Math.round(w * d);
+  flatCanvas.height = Math.round((w / 2) * d);
+  flatDirty = true;
+}
+function drawFlat() {
+  if ($("flat").classList.contains("min") && renderer) return;
+  flatCtx.drawImage(texCanvas, 0, 0, flatCanvas.width, flatCanvas.height);
+  flatDirty = false;
+}
+function flatUV(e) {
+  const r = flatCanvas.getBoundingClientRect();
+  return [clamp((e.clientX - r.left) / r.width, 0, 0.9999), clamp(1 - (e.clientY - r.top) / r.height, 0, 1)];
+}
+flatCanvas.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0) return;
+  flatDown = true;
+  flatCanvas.setPointerCapture(e.pointerId);
+  pushUndo();
+  prev = null;
+  paintAt(...flatUV(e));
+  dismissCoach();
+});
+flatCanvas.addEventListener("pointermove", (e) => { if (flatDown) paintAt(...flatUV(e)); });
+const flatUp = () => { flatDown = false; prev = null; };
+flatCanvas.addEventListener("pointerup", flatUp);
+flatCanvas.addEventListener("pointercancel", flatUp);
+
+// ─── Layout: size, framing ──────────────────────────────────────
+
+function frameRect() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  const mobile = w < 600;
+  const top = mobile ? 56 : 72, bottom = mobile ? 64 : 84, side = mobile ? 12 : 28;
+  const [fw, fh] = FORMATS[S.format].size();
+  const aw = w - side * 2, ah = h - top - bottom;
+  const k = Math.min(aw / fw, ah / fh);
+  const rw = fw * k, rh = fh * k;
+  return { x: (w - rw) / 2, y: top + (ah - rh) / 2, w: rw, h: rh, fw, fh };
+}
+
+function layout() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (renderer) {
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    sizeEffects(w, h, renderer.getPixelRatio());
+  }
+  const f = frameRect(), el = $("frame");
+  Object.assign(el.style, { left: f.x + "px", top: f.y + "px", width: f.w + "px", height: f.h + "px" });
+  $("frame-label").textContent = `${FORMATS[S.format].name} · ${f.fw} × ${f.fh}`;
+  sizeFlat();
+}
+
+function sizeEffects(w, h, ratio, crop) {
+  composer.setPixelRatio(ratio);
+  composer.setSize(w, h);
+  const u = backdrop.material.uniforms;
+  u.uCrop.value.copy(crop || new THREE.Vector4(0, 0, 1, 1));
+  u.uAspect.value = w / h;
+  dust.material.uniforms.uScale.value = (h * ratio) / 800;
+}
+
+// Start far enough back that the shape fills about 60% of the frame's height.
+function fitCamera() {
+  if (!renderer) return;
+  const f = frameRect(), vh = stage.clientHeight;
+  const share = (0.6 * f.h) / vh;
+  const d = 1.4 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * share);
+  camera.position.setLength(clamp(d, 5, 18));
+  controls.update();
+}
+
+// ─── Saving ─────────────────────────────────────────────────────
+
+function maxRenderSize() {
+  const gl = renderer.getContext();
+  const vp = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
+  return Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), vp[0], vp[1], 8192);
+}
+
+// Renders exactly the area inside the dashed frame at the given size,
+// then calls grab() while the picture is still in the drawing buffer.
+function renderFrame(outW, outH, grab) {
+  const f = frameRect();
+  const vw = stage.clientWidth, vh = stage.clientHeight;
+  const fit = Math.min(1, maxRenderSize() / Math.max(outW, outH));
+  const EW = Math.round(outW * fit), EH = Math.round(outH * fit);
+  const s = EW / f.w;
+  const ratio = renderer.getPixelRatio();
+  renderer.setPixelRatio(1);
+  renderer.setSize(EW, EH, false);
+  camera.setViewOffset(vw * s, vh * s, f.x * s, f.y * s, EW, EH);
+  sizeEffects(EW, EH, 1, new THREE.Vector4(f.x / vw, 1 - (f.y + f.h) / vh, f.w / vw, f.h / vh));
+  backdrop.material.uniforms.uAspect.value = vw / vh;
+  dust.material.uniforms.uScale.value = (vh * s) / 800;
+  composer.render();
+  const result = grab(glCanvas, EW, EH);
+  camera.clearViewOffset();
+  renderer.setPixelRatio(ratio);
+  layout();
+  composer.render();
+  return result;
+}
+
+function download(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+const baseName = () => `code-art-${S.pattern}-${S.seed}-${S.object}`;
+
+let busy = false;
+async function saveWallpaper() {
+  if (busy) return;
+  if (!renderer) return saveTexture();
+  busy = true;
+  const [w, h] = FORMATS[S.format].size();
+  $("busy").textContent = `Rendering ${w} × ${h}…`;
+  $("busy").classList.add("on");
+  await nextFrame();
+  if (texDirty) compose();
+  const blob = await renderFrame(w, h, (cv) => new Promise((res) => cv.toBlob(res, "image/png")));
+  $("busy").classList.remove("on");
+  busy = false;
+  if (!blob) return toast("That size is too big for this browser");
+  download(blob, `${baseName()}-${w}x${h}.png`);
+  keepPiece(true);
+  toast(`Saved ${w} × ${h} wallpaper`);
+}
+
+function saveTexture() {
+  if (texDirty) compose();
+  texCanvas.toBlob((b) => {
+    download(b, `${baseName()}-texture-${TW}x${TH}.png`);
+    toast("Saved tileable texture");
+  });
+  keepPiece(true);
+}
+
+// ─── Your pieces (kept in localStorage) ─────────────────────────
+
+const STORE = "code-art-studio:pieces";
+let pieces = [];
+try { pieces = JSON.parse(localStorage.getItem(STORE) || "[]"); } catch { pieces = []; }
+
+function thumbnail() {
+  if (!renderer) {
+    const c = makeCanvas(320, 160);
+    c.getContext("2d").drawImage(texCanvas, 0, 0, 320, 160);
+    return c.toDataURL("image/webp", 0.8);
+  }
+  const f = frameRect();
+  const k = 320 / Math.max(f.w, f.h);
+  return renderFrame(Math.round(f.w * k), Math.round(f.h * k), (cv) => cv.toDataURL("image/webp", 0.82));
+}
+
+function storePieces() {
+  for (;;) {
+    try { localStorage.setItem(STORE, JSON.stringify(pieces)); return; }
+    catch {
+      const withPaint = [...pieces].reverse().find((p) => p.paint);
+      if (withPaint) withPaint.paint = null;
+      else if (pieces.length) pieces.pop();
+      else return;
+    }
+  }
+}
+
+function keepPiece(quiet) {
+  if (texDirty) compose();
+  let paint = null;
+  if (paintUsed) {
+    const c = makeCanvas(1024, 512);
+    c.getContext("2d").drawImage(paintCanvas, 0, 0, 1024, 512);
+    paint = c.toDataURL("image/webp", 0.85);
+  }
+  pieces.unshift({ id: Date.now(), hash: toHash(), thumb: thumbnail(), paint });
+  pieces = pieces.slice(0, 12);
+  storePieces();
+  renderPieces();
+  if (!quiet) toast("Kept in Your pieces");
+}
+
+function renderPieces() {
+  $("pieces").replaceChildren(...pieces.map((p) => {
+    const el = document.createElement("div");
+    el.className = "piece";
+    el.innerHTML = `<button class="open" aria-label="Open this piece"><img alt="" src="${p.thumb}"></button>` +
+      (p.paint ? `<span class="p">painted</span>` : "") +
+      `<button class="x" aria-label="Remove this piece">×</button>`;
+    el.querySelector(".open").addEventListener("click", () => openPiece(p));
+    el.querySelector(".x").addEventListener("click", () => {
+      pieces = pieces.filter((q) => q.id !== p.id);
+      storePieces();
+      renderPieces();
+    });
+    return el;
+  }));
+  $("pieces-empty").hidden = pieces.length > 0;
+  $("piece-count").textContent = pieces.length ? pieces.length + " of 12" : "";
+}
+
+function openPiece(p) {
+  applyHash(p.hash);
+  pushUndo();
+  paintCtx.clearRect(0, 0, TW, TH);
+  paintUsed = !!p.paint;
+  buildParams();
+  refresh();
+  if (p.paint) {
+    const img = new Image();
+    img.onload = () => { paintCtx.drawImage(img, 0, 0, TW, TH); texDirty = true; };
+    img.src = p.paint;
+  }
+}
+
+// ─── Controls ───────────────────────────────────────────────────
+
+function pressed(container, attr, value) {
+  for (const b of container.querySelectorAll(`[data-${attr}]`)) b.setAttribute("aria-pressed", String(b.dataset[attr] === String(value)));
+}
+function segButtons(id, entries, attr, onPick) {
+  $(id).innerHTML = entries.map(([k, label]) => `<button data-${attr}="${k}" aria-pressed="false">${label}</button>`).join("");
+  $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) onPick(b.dataset[attr]); });
+}
+
+function buildStatic() {
+  $("patterns").innerHTML = PATTERN_KEYS.map((k, i) =>
+    `<button class="pattern" data-pattern="${k}" aria-pressed="false"><canvas width="240" height="120"></canvas>` +
+    `<span>${PATTERNS[k].name}<kbd>${i + 1}</kbd></span></button>`).join("");
+  $("patterns").addEventListener("click", (e) => { const b = e.target.closest(".pattern"); if (b) setPattern(b.dataset.pattern); });
+
+  $("palettes").innerHTML = Object.entries(PALETTES).map(([n, cols]) =>
+    `<button class="palette" data-palette="${n}" aria-pressed="false"><i>${cols.map((c) => `<b style="background:${c}"></b>`).join("")}</i>${n[0].toUpperCase() + n.slice(1)}</button>`).join("");
+  $("palettes").addEventListener("click", (e) => {
+    const b = e.target.closest(".palette");
+    if (b) { S.colors = [...PALETTES[b.dataset.palette]]; refresh(); }
+  });
+
+  $("pickers").innerHTML = ["First", "Second", "Third", "Fourth"].map((n, i) =>
+    `<input type="color" data-i="${i}" aria-label="${n} colour">`).join("") + `<span id="custom"></span>`;
+  $("pickers").addEventListener("input", (e) => {
+    S.colors[Number(e.target.dataset.i)] = e.target.value.toLowerCase();
+    refresh({ quick: true });
+  });
+
+  segButtons("grounds", [["paper", "Paper"], ["ink", "Ink"]], "ground", (v) => { S.ground = v; refresh(); });
+  segButtons("finishes", Object.entries(FINISHES), "finish", (v) => { S.finish = v; refresh({ pattern: false, thumbs: false }); });
+  segButtons("backdrops", Object.entries(BACKDROPS), "backdrop", (v) => { S.backdrop = v; refresh({ pattern: false, thumbs: false }); });
+
+  $("objects").innerHTML = Object.entries(OBJECTS).map(([k, o]) =>
+    `<button class="object" data-object="${k}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${o.glyph}</svg>${o.name}</button>`).join("");
+  $("objects").addEventListener("click", (e) => {
+    const b = e.target.closest(".object");
+    if (b) { S.object = b.dataset.object; refresh({ pattern: false, thumbs: false }); }
+  });
+
+  $("formats").innerHTML = Object.entries(FORMATS).map(([k, f]) =>
+    `<button class="format" data-format="${k}" aria-pressed="false">${f.name}<small>${f.size().join(" × ")}</small></button>`).join("");
+  $("formats").addEventListener("click", (e) => {
+    const b = e.target.closest(".format");
+    if (b) { S.format = b.dataset.format; pressed($("formats"), "format", S.format); layout(); }
+  });
+
+  $("brushes").innerHTML = Object.entries(BRUSHES).map(([k, b]) =>
+    `<button class="tool" data-brush="${k}" aria-pressed="false" title="${b.name}"><svg viewBox="0 0 24 24">${b.glyph}</svg><span class="sr">${b.name}</span></button>`).join("");
+  $("brushes").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-brush]");
+    if (b) { S.brush = b.dataset.brush; setTool("paint"); }
+  });
+  $("swatches").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-swatch]");
+    if (b) { S.brushColor = Number(b.dataset.swatch); if (S.brush === "erase") S.brush = "pen"; setTool("paint"); }
+  });
+
+  $("dock").addEventListener("click", (e) => { const b = e.target.closest("[data-tool]"); if (b) setTool(b.dataset.tool); });
+  $("size").addEventListener("input", (e) => { S.size = Number(e.target.value); syncDock(); });
+  $("repeat").addEventListener("click", () => { S.repeat = { 1: 2, 2: 4, 4: 8, 8: 1 }[S.repeat]; syncDock(); });
+  $("undo").addEventListener("click", undo);
+  $("clear").addEventListener("click", clearPaint);
+
+  $("seed").addEventListener("change", (e) => setSeed(parseInt(e.target.value, 10) || 1));
+  $("seed-prev").addEventListener("click", () => setSeed(S.seed - 1));
+  $("seed-next").addEventListener("click", () => setSeed(S.seed + 1));
+  $("motion").addEventListener("change", (e) => { S.motion = e.target.checked; refresh({ thumbs: false }); });
+  $("spin").addEventListener("change", (e) => { S.spin = e.target.checked; refresh({ pattern: false, thumbs: false }); });
+  $("surprise").addEventListener("click", surprise);
+  $("copy").addEventListener("click", copyLink);
+  $("save").addEventListener("click", saveWallpaper);
+  $("save-texture").addEventListener("click", saveTexture);
+  $("keep").addEventListener("click", () => keepPiece(false));
+  $("flat-toggle").addEventListener("click", () => {
+    const min = $("flat").classList.toggle("min");
+    $("flat-toggle").textContent = min ? "Show" : "Hide";
+    if (!min) flatDirty = true;
+  });
+  $("coach-ok").addEventListener("click", dismissCoach);
+}
+
+function buildParams() {
+  const defs = PATTERNS[S.pattern].params;
+  $("params").innerHTML = Object.entries(defs).map(([k, d]) =>
+    `<div class="param"><label for="p-${k}">${d[4]}</label><output id="o-${k}"></output>` +
+    `<input type="range" id="p-${k}" data-key="${k}" min="${d[1]}" max="${d[2]}" step="${d[3]}"></div>`).join("");
+  for (const input of $("params").querySelectorAll("input")) {
+    input.addEventListener("input", () => {
+      S.params[S.pattern][input.dataset.key] = parseFloat(input.value);
+      syncParam(input);
+      refresh({ quick: true, thumbs: false });
+    });
+  }
+}
+
+function syncParam(input) {
+  const k = input.dataset.key, d = PATTERNS[S.pattern].params[k], v = S.params[S.pattern][k];
+  input.value = v;
+  input.style.setProperty("--pct", ((v - d[1]) / (d[2] - d[1])) * 100 + "%");
+  $("o-" + k).textContent = Number(v).toFixed(decimals(d[3]));
+}
+
+function syncDock() {
+  pressed($("dock"), "tool", S.tool);
+  pressed($("brushes"), "brush", S.brush);
+  $("dock").classList.toggle("turn", S.tool === "turn");
+  const sw = [...S.colors, "#ffffff", "#0c0c0c"];
+  $("swatches").innerHTML = sw.map((c, i) =>
+    `<button class="swatch" data-swatch="${i}" aria-pressed="${i === S.brushColor && S.brush !== "erase"}" style="background:${c}" aria-label="Brush colour ${c}"></button>`).join("");
+  const sz = $("size");
+  sz.value = S.size;
+  sz.style.setProperty("--pct", ((S.size - 4) / 116) * 100 + "%");
+  const d = Math.max(3, Math.round(S.size / 5.5));
+  Object.assign($("size-dot").style, { width: d + "px", height: d + "px" });
+  $("repeat").textContent = "×" + S.repeat;
+  $("repeat").setAttribute("aria-label", `Repeat each stroke ${S.repeat} times around the shape`);
+}
+
+function syncControls() {
+  pressed($("patterns"), "pattern", S.pattern);
+  pressed($("palettes"), "palette", paletteName());
+  pressed($("grounds"), "ground", S.ground);
+  pressed($("objects"), "object", S.object);
+  pressed($("finishes"), "finish", S.finish);
+  pressed($("backdrops"), "backdrop", S.backdrop);
+  pressed($("formats"), "format", S.format);
+  $("pickers").querySelectorAll("input").forEach((el, i) => { el.value = S.colors[i]; });
+  $("custom").textContent = paletteName() ? "" : "Custom";
+  $("seed").value = S.seed;
+  $("params").querySelectorAll("input").forEach(syncParam);
+  const moves = PATTERNS[S.pattern].moves;
+  $("motion").checked = S.motion && moves;
+  $("motion").disabled = !moves;
+  $("spin").checked = S.spin;
+  $("motion-note").textContent = moves
+    ? "Saving captures the moment you press the button."
+    : `${PATTERNS[S.pattern].name} holds still. The other five patterns move.`;
+  syncDock();
+}
+
+let hashTimer = 0, rebuildRaf = 0;
+function refresh({ pattern = true, thumbs = true, quick = false } = {}) {
+  syncControls();
+  if (pattern) {
+    cancelAnimationFrame(rebuildRaf);
+    if (quick) rebuildRaf = requestAnimationFrame(rebuildPattern);
+    else rebuildPattern();
+  }
+  setObject();
+  setFinish();
+  setBackdrop();
+  if (controls) controls.autoRotate = S.spin && !painting;
+  if (thumbs) scheduleThumbs();
+  clearTimeout(hashTimer);
+  hashTimer = setTimeout(() => history.replaceState(null, "", toHash()), 150);
+  document.title = `${PATTERNS[S.pattern].name} No. ${S.seed} · Code Art Studio`;
+}
+
+function setPattern(k) {
+  if (!PATTERNS[k] || k === S.pattern) return;
+  S.pattern = k;
+  buildParams();
+  refresh({ thumbs: false });
+}
+function setSeed(n) { S.seed = clamp(Math.round(n), 1, 999999); refresh(); }
+function setTool(t) {
+  S.tool = t;
+  if (t === "turn") glCanvas.classList.remove("over");
+  syncDock();
+}
+
+function surprise() {
+  S.pattern = pickOne(PATTERN_KEYS);
+  S.colors = [...PALETTES[pickOne(Object.keys(PALETTES))]];
+  S.ground = Math.random() < 0.5 ? "paper" : "ink";
+  S.object = pickOne(Object.keys(OBJECTS).filter((k) => k !== "poster"));
+  S.finish = pickOne(Object.keys(FINISHES));
+  S.backdrop = pickOne(Object.keys(BACKDROPS));
+  S.seed = Math.floor(Math.random() * 999999) + 1;
+  for (const [k, d] of Object.entries(PATTERNS[S.pattern].params)) {
+    const steps = Math.round((d[2] - d[1]) / d[3]);
+    const n = Math.round(steps * (0.2 + Math.random() * 0.6));
+    S.params[S.pattern][k] = Number((d[1] + n * d[3]).toFixed(decimals(d[3])));
+  }
+  buildParams();
+  refresh();
+}
+
+// Pattern cards show each pattern with the current seed and colours.
+let thumbGen = 0, thumbTimer = 0;
+function scheduleThumbs() {
+  clearTimeout(thumbTimer);
+  const gen = ++thumbGen;
+  thumbTimer = setTimeout(() => {
+    const canvases = [...$("patterns").querySelectorAll("canvas")];
+    let i = 0;
+    const next = () => {
+      if (gen !== thumbGen || i >= PATTERN_KEYS.length) return;
+      const cv = canvases[i], ctx = cv.getContext("2d");
+      ctx.save();
+      ctx.scale(cv.width / TW, cv.height / TH);
+      PATTERNS[PATTERN_KEYS[i]].init(makeContext(ctx, PATTERN_KEYS[i], S.seed, false));
+      ctx.restore();
+      i++;
+      setTimeout(next, 0);
+    };
+    next();
+  }, 120);
+}
+
+// ─── Feedback, keys ─────────────────────────────────────────────
+
+let toastTimer = 0;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1900);
+}
+
+async function copyLink() {
+  history.replaceState(null, "", toHash());
+  try { await navigator.clipboard.writeText(location.href); toast("Link copied. Paint isn't included in links."); }
+  catch { toast("Copy the address bar to share"); }
+}
+
+const COACH = "code-art-studio:coached";
+function dismissCoach() {
+  $("coach").classList.add("off");
+  try { localStorage.setItem(COACH, "1"); } catch { /* private mode */ }
+}
+
+addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+    if (e.target.closest("input, textarea")) return;
+    e.preventDefault();
+    return undo();
+  }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.closest("input, textarea, select")) return;
+  const k = e.key.toLowerCase();
+  if (k === "arrowleft") setSeed(S.seed - 1);
+  else if (k === "arrowright") setSeed(S.seed + 1);
+  else if (k === "b") setTool(S.tool === "paint" ? "turn" : "paint");
+  else if (k === "[") { S.size = clamp(S.size - 4, 4, 120); syncDock(); }
+  else if (k === "]") { S.size = clamp(S.size + 4, 4, 120); syncDock(); }
+  else if (k === "u") undo();
+  else if (k === "x") surprise();
+  else if (k === "m") { S.motion = !S.motion; refresh({ thumbs: false }); }
+  else if (k === "s") saveWallpaper();
+  else if (k === "t") saveTexture();
+  else if (k === "k") keepPiece(false);
+  else if (k >= "1" && k <= "6") setPattern(PATTERN_KEYS[Number(k) - 1]);
+  else return;
+  e.preventDefault();
+});
+
+addEventListener("hashchange", () => {
+  if (location.hash === toHash()) return;
+  if (applyHash(location.hash)) { buildParams(); refresh(); }
+});
+
+// ─── Start ──────────────────────────────────────────────────────
+
+applyHash(location.hash);
+buildStatic();
+buildParams();
+layout();
+fitCamera();
+let intro = null;
+if (renderer && !REDUCED) {
+  intro = { to: camera.position.clone(), from: camera.position.clone().multiplyScalar(1.9).add(new THREE.Vector3(2.5, 1.2, 0)) };
+  camera.position.copy(intro.from);
+  root.scale.setScalar(0.001);
+  pop = { from: 0.001, t0: 0.15 };
+}
+refresh();
+renderPieces();
+try { if (!localStorage.getItem(COACH)) $("coach").classList.remove("off"); } catch { $("coach").classList.remove("off"); }
+new ResizeObserver(layout).observe(stage);
+
+let frameNo = 0;
+function loop() {
+  requestAnimationFrame(loop);
+  frameNo++;
+  const def = PATTERNS[S.pattern];
+  if (mainC && S.motion && def.moves) {
+    mainC.t += 0.01;
+    if (def.step(mainC) !== false) texDirty = true;
+  }
+  if (texDirty) compose();
+  if (renderer) {
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - clock.last) / 1000);
+    clock.last = now;
+    clock.t += dt;
+    GU.uTime.value = clock.t;
+    const wob = S.motion && !REDUCED ? 1 : 0;
+    GU.uWobble.value += (wob - GU.uWobble.value) * 0.05;
+    if (intro) {
+      const k = Math.min(1, clock.t / 2.2), e = 1 - Math.pow(1 - k, 4);
+      camera.position.lerpVectors(intro.from, intro.to, e);
+      if (k >= 1) intro = null;
+    }
+    // Springy scale when the shape changes (and on first load).
+    if (pop.t0 >= 0) {
+      const a = Math.max(0, clock.t - pop.t0);
+      const sc = 1 - (1 - pop.from) * Math.exp(-a * 5) * Math.cos(a * 11);
+      root.scale.setScalar(Math.max(0.001, sc));
+      if (a > 2) { root.scale.setScalar(1); pop.t0 = -1; }
+    }
+    // A slow float, so the shape never sits completely still.
+    root.position.y = wob ? Math.sin(clock.t * 0.8) * 0.06 : 0;
+    const bu = backdrop.material.uniforms.uMouse.value;
+    bu.lerp(mouseTarget, 0.04);
+    controls.update();
+    composer.render();
+  }
+  if (flatDirty && frameNo % 2 === 0) drawFlat();
+}
+loop();
+</script>
+</body>
+</html>

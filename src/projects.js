@@ -14,6 +14,6 @@ export const gallery = { id: 'all', name: 'All six', url: PAGES };
 
 export const projects = [
   ...apps,
-  { id: 'canvas', name: 'Code Art Studio', made: 'p5.js, Canvas, Azure Static Web Apps', blurb: 'Generative art you can steer. Pick a mode, move the controls and the drawing changes as you watch.', link: 'https://green-sand-067e6130f.2.azurestaticapps.net/' },
+  { id: 'canvas', name: 'Code Art Studio', made: 'three.js, WebGL shaders, Canvas', blurb: 'Generative patterns wrapped around a 3D shape you can paint on. Turn it, pick your frame and save it as a wallpaper.', link: '/studio/' },
   { id: 'camera', name: 'Photography',     made: 'HTML, CSS, JavaScript, a Canon and patience', blurb: 'A portfolio site for the other thing I make: photographs.', link: 'https://lemon-wave-03d25f10f.2.azurestaticapps.net/' },
 ];
