@@ -28,9 +28,20 @@ yarn untangles into a chart of how Anupam solved it.
 
 Other palettes tried along the way stay in history on the `untangled` branch.
 
+## Version 3.0.1: bigger landing photo (branch `bigger-photo`, PR #2)
+
+Released 2026-12-22, from feedback that the photo was too small.
+
+- Landing photo is 10.4rem across (166px), and 8.4rem (134px) on screens up to 800px tall:
+  about six times the area it had in 3.0.0.
+- On phones the photo sits above the name, centred.
+- Below 660px tall, the problem rows have slightly less padding so the list still fits on the first screen.
+
+Version 3.0.0 is merge commit `609f401`. To go back to it, revert the 3.0.1 merge commit.
+
 ## Rolling back
 
-If version 3.0.0 has been merged and needs to come down, revert the merge on `main` and push:
+To take down the latest version, revert the merge on `main` and push:
 
 ```sh
 git revert -m 1 <merge commit>   # or, for a fast-forward merge: git revert <first>^..<last>
