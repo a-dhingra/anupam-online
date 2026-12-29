@@ -3,6 +3,7 @@ import './styles.css';
 import { problems } from './problems.js';
 import { credentials, areas, total, perYear } from './credentials.js';
 import { projects } from './projects.js';
+import { places } from './places.js';
 import { tone } from './tone.js';
 
 const $ = (id) => document.getElementById(id);
@@ -68,6 +69,39 @@ function strands() {
   const line = (d, c) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('stroke', c); return p; };
   svg.replaceChildren(line(path(1, h - 10), '#90d5ff'), line(path(-1, join), '#f4fafe'));
 }
+
+/* ── cities: the list is the real control; the globe beside it is decoration that follows along ── */
+let globe = null, city = -1;
+const cityRows = places.map((p, i) => el('button', { type: 'button', onclick: () => visit(i) },
+  el('b', { textContent: p.city }), el('span', { textContent: p.region })));
+const pins = places.map((p, i) => {
+  const [x, y] = p.label, pin = el('div', { className: 'pin behind' }, el('i'), el('button', { type: 'button', tabIndex: -1, textContent: p.city, onclick: () => visit(i) }));
+  pin.style.cssText = `--x: ${x}px; --y: ${y}px; --len: ${Math.hypot(x, y)}px; --turn: ${Math.atan2(y, x)}rad`;
+  return pin;
+});
+$('cities').append(...cityRows.map((b) => el('li', {}, b)));
+$('globe').append(...pins);
+function visit(i) {
+  city = i === city ? -1 : i; // choosing the same city again goes back to the opening view
+  cityRows.forEach((b, k) => { b.setAttribute('aria-pressed', k === city); pins[k].classList.toggle('on', k === city); });
+  $('globe-all').hidden = city < 0;
+  globe?.show(city);
+}
+$('globe-all').onclick = () => visit(city);
+cityRows.forEach((b) => b.setAttribute('aria-pressed', false));
+new IntersectionObserver(async ([e], io) => {
+  if (!e.isIntersecting) return;
+  io.disconnect();
+  try {
+    const { createGlobe } = await import('./globe.js');
+    globe = createGlobe($('earth'), places, pins, reduced.matches);
+    new ResizeObserver(() => globe.size()).observe($('globe'));
+    globe.size(); globe.show(city);
+  } catch (err) {
+    console.warn('Globe unavailable, showing the list of cities only.', err);
+    $('places').classList.add('no-globe');
+  }
+}).observe($('globe'));
 
 /* ── certificates: three reasons, two each; the rest in a dialog grouped by area ── */
 const pick = (n) => credentials.find((c) => c.name.startsWith(n));
