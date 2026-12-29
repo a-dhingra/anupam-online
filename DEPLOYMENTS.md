@@ -53,6 +53,16 @@ Version 3.0.0 is merge commit `609f401`. To go back to it, revert the 3.0.1 merg
 
 To go back to 3.0.1, revert the 3.1.0 merge commit.
 
+## Version 3.2.0: Where I've worked (branch `feature/where-ive-worked`)
+
+- New section above the personal projects: a list of seven cities beside a low-poly globe with a marker for each.
+  Choosing a city flies the globe to it. The cities are in `src/places.js`.
+- The globe (`src/globe.js`) uses the three.js already on the site and loads when the section scrolls into view.
+  Its map of land (`src/land.js`) is made from Natural Earth, which is in the public domain.
+- Without WebGL only the list shows, and visitors who prefer reduced motion get no flying.
+
+To go back to 3.1.0, revert the 3.2.0 merge commit.
+
 ## Rolling back
 
 To take down the latest version, revert the merge on `main` and push:
