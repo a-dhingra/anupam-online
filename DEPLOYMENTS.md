@@ -63,6 +63,15 @@ To go back to 3.0.1, revert the 3.1.0 merge commit.
 
 To go back to 3.1.0, revert the 3.2.0 merge commit.
 
+## Version 3.2.1: Raftor and Lost-at-Sea (branch `feature/raftor-lost-at-sea`)
+
+- In the personal projects list, Raftor and Lost-at-Sea replace Zib the Alien and Three.js Odyssey. Both older apps
+  are still in the AI-3.js gallery.
+- The intro no longer says every model and sound is generated in code, because the two new games also use image,
+  model or audio files.
+
+To go back to 3.2.0, revert the 3.2.1 merge commit.
+
 ## Rolling back
 
 To take down the latest version, revert the merge on `main` and push:
