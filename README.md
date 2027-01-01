@@ -1,6 +1,6 @@
 # theanupam.org: What's tangled?
 
-**Version 3.2.0.** What is live, what it replaced and how to roll back: see [DEPLOYMENTS.md](DEPLOYMENTS.md).
+**Version 3.2.1.** What is live, what it replaced and how to roll back: see [DEPLOYMENTS.md](DEPLOYMENTS.md).
 
 A portfolio that starts with the visitor's problem. They pick one of six, and 120 strands of 3D yarn untangle
 into a chart of how I solved it. At the end they type their own, and the knot winds into a ball.
